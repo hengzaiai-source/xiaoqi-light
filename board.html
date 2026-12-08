@@ -54,6 +54,9 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
   <p class="sub">拖着光走的时候、停下的时候都会出现，但永远只出现在没被照亮的暗处：离光够远，也避开光正要去的方向和刚刚一直在玩的那片区域，所以出现后读得完。金沙约两秒聚成一句话，停留约四秒，然后自己碎成金沙落下；光直接碰到它，它也会马上散开。散去三秒后，下一句会在另一片暗处、换成另一句话出现，大约每十秒一句。同一时间只有一句，避开星星和名字。</p>
   <div class="grid g4" id="must"></div>
 
+  <h2>界面上的字，和藏起来的话分开</h2>
+  <p class="sub">操作提示（比如「手指到哪儿，我就跟到哪儿」）移到屏幕更靠上的位置，放进一枚磨砂半透明的小胶囊里：冷白色、横排、左边一颗轻轻呼吸的小白点，一看就是界面在说话。藏起来的话则是金色、竖排、从金沙里聚成，两者不会混淆。左下角原来的「小栖是 AI」换成藏起来的话末尾那枚「栖」字印，旁边保留小小的「AI」字样，作为 AI 身份的提示。</p>
+
   <h2>连上标签后，拖着走不再断</h2>
   <p class="sub">之前按住伸出光丝后，光会停在原地，等手指快到星星时再自己飞过去，中间不听手指，所以像断了一下。现在光一直跟着手指：沿着选中的那根光丝滑过去，到了星星就亮一下、浮出那句话，手指继续拖，光继续跟，全程不会停顿。松手时如果已经走了一段，光会自己补完剩下的路；这时再碰屏幕，光立刻回到手指下。</p>
 
@@ -70,10 +73,10 @@ const MUST = [
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
   <div class="card">
-    <div class="screen"><iframe src="proto.html?v=15#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <div class="screen"><iframe src="proto.html?v=16#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
     <h3>${esc(name)}</h3>
     <p>${esc(desc)}</p>
-    <a href="proto.html?v=15${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+    <a href="proto.html?v=16${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
 document.getElementById('must').innerHTML = MUST.map(card).join('');
 // each still is rendered at a real iPhone size (390 × 844) and scaled to fit its card
