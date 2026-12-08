@@ -571,7 +571,7 @@ function makePath(){
   const near = (n, off) => { const dx = c[0] - n.fx*W, dy = c[1] - n.fy*H, d = Math.hypot(dx, dy) || 1; return [n.fx*W + dx/d*off, n.fy*H + dy/d*off]; };
   const target = nodes.slice().sort((a, b) => Math.hypot(a.fx*W - W*.64, a.fy*H - H*.36) - Math.hypot(b.fx*W - W*.64, b.fy*H - H*.36))[0];
   if (INKSTILL && secrets.some(q => q.fx >= 0)){ const q = secrets.filter(q => q.fx >= 0).sort((a, b) => Math.hypot(a.fx - .6, a.fy - .4) - Math.hypot(b.fx - .6, b.fy - .4))[0];
-    return {pts: [c, [q.fx*W + (q.fx > .5 ? -70 : 92), q.fy*H + q.h*.5]], dur: 2.6}; }
+    return {pts: [c, [q.fx*W + 11, Math.min(q.fy*H + q.h + 58, H - 90)]], dur: 2.6}; }   // rest just below the note, clear of its words
   if (LOOK === 3){ const g = groups[0]; return {pts: [c, ...g.ids.map(i => near(nodes[i], 40)), near(nodes[g.ids[0]], 60)], dur: 5.2}; }
   return {pts: [c, near(target, 96)], dur: 2.4};
 }
