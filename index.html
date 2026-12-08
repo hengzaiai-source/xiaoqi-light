@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
 #labels .dot{display:inline-block;width:5px;height:5px;margin:0 7px 2px 0;border-radius:50%;vertical-align:middle;box-shadow:0 0 6px currentColor}
+#labels span.feat{font-size:18px;font-weight:400;color:#fff6ea;text-shadow:0 0 10px rgba(255,180,110,.55),0 1px 3px rgba(0,0,0,.6)}
 #labels span{position:fixed;left:0;top:0;white-space:nowrap;pointer-events:none;opacity:0;
   font:300 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#fff3e4;
   text-shadow:0 0 12px rgba(255,180,110,.35);will-change:transform,opacity,filter;transform-origin:50% 0}
@@ -594,7 +595,7 @@ let fils = [];         // {node, g, A, bend, ph, dying}
 let state = 'free', holdT = 0, cands = [], sel = -1, ent = null;
 let flash = {x:0, y:0, a:0};
 let idleT = 0, playT = 0, slowT = 0, lastSpawn = 0, flicks = [], lastFlickSay = -99, lastIdleSay = -99;
-let saidSlow = false, saidHold = false, foundHold = false, touched = false, saidSlide = false, lastGuide = -99, missT = 0, misses = 0, backT = -1;
+let saidSlow = false, saidHold = false, foundHold = false, touched = false, usedTap = false, saidStarTap = false;
 
 /* ---------- input ---------- */
 const pts = new Map(); let primary = null, two = null;
@@ -606,7 +607,7 @@ cv.addEventListener('pointerdown', e => {
   if (pts.size === 1){
     primary = e.pointerId; touched = true;
     Object.assign(finger, {down:true, x:e.clientX, y:e.clientY, vx:0, vy:0, lastT:e.timeStamp});
-    tapStart = {t: e.timeStamp, x: e.clientX, y: e.clientY, near: Math.hypot(e.clientX - orb.x, e.clientY - orb.y) < orb.R + 40};
+    tapStart = {t: e.timeStamp, x: e.clientX, y: e.clientY, near: Math.hypot(e.clientX - orb.x, e.clientY - orb.y) < orb.R + 40, star: mod || skyOpen ? -1 : litStarAt(e.clientX, e.clientY)};
     if (mod && mod.h.down) mod.h.down(e.clientX, e.clientY);
     if (sayEl.dataset.intro){ sayEl.style.opacity = 0; delete sayEl.dataset.intro; }
   } else if (pts.size === 2){
@@ -631,10 +632,12 @@ function end(e){
   let tapped = false;
   if (e.pointerId === primary){
     if (mod){ if (mod.h.up) mod.h.up(e.clientX, e.clientY); }
-    else tapped = tapStart && tapStart.near && e.timeStamp - tapStart.t < 300 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 14 && state !== 'fil' && !DEMO;
+    else if (tapStart && e.type === 'pointerup' && e.timeStamp - tapStart.t < 320 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 16 && state !== 'fil' && state !== 'enter' && !DEMO)
+      tapped = tapStart.star >= 0 ? 'star' : tapStart.near && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 14 && e.timeStamp - tapStart.t < 300;
   }
   if (e.pointerId === primary && finger.down) fingerUp(false);
-  if (tapped && !mod && !skyOpen) startMod('unsaid');   // a light tap on the light: say how you are, without words
+  if (tapped === 'star' && !mod && !skyOpen) tapEnter(tapStart.star);   // a tap on a lit star: the light flies to it and goes in
+  else if (tapped && !mod && !skyOpen) startMod('unsaid');   // a light tap on the light: say how you are, without words
   if (pts.size < 2){ two = null; if (!gotOri){ tiltT.x = 0; tiltT.y = 0; } }
   if (pts.size === 0) primary = null;
 }
@@ -648,7 +651,6 @@ function fingerUp(silent){
     if (f && !silent){ const n = nodes[sel]; const lenN = Math.hypot(n.sx-orb.x, n.sy-orb.y);
       const prog = Math.max(Math.hypot(finger.x-orb.x, finger.y-orb.y)/Math.max(lenN, 1), Math.hypot(finger.x-rest.x, finger.y-rest.y)/Math.max(Math.hypot(n.sx-rest.x, n.sy-rest.y), 1));
       if (prog > .22){ enter(f); return; } }
-    if (!silent && !mod){ misses++; missT = T; }
     retractAll(); state = 'free';
   }
   if (state === 'free'){
@@ -695,9 +697,9 @@ function spawnDrops(t){
   snd.flick();
   if (flicks.length >= 3 && t - lastFlickSay > 40){ say('甩吧，我接得住。'); lastFlickSay = t; }
 }
-function nearestNodes(){   // the three nearest feature stars are always among the threads, then the nearest other
+function nearestNodes(){   // the two nearest feature stars are always among the threads, then the nearest others
   const by = nodes.map((n, i) => ({i, d: Math.hypot(n.sx-orb.x, n.sy-orb.y), m: n.kind === 'm'})).sort((a, b) => a.d - b.d);
-  const fn = by.filter(c => c.m).slice(0, 3), rest_ = by.filter(c => !fn.includes(c)).slice(0, 1);
+  const fn = by.filter(c => c.m).slice(0, 2), rest_ = by.filter(c => !fn.includes(c)).filter((c, j) => j < 1 || (c.d < 300 && j < 2));
   return fn.concat(rest_).sort((a, b) => a.d - b.d).map(c => c.i);
 }
 function startFils(){
@@ -714,9 +716,21 @@ function arrive(n){
   if (DEMO){ hint(n.msg, 3800); return; }
   setTimeout(() => openNode(n), 650);   // a module star opens its module; a memory opens 被听见; an old mood asks how you are now
 }
+// which lit star (name showing) sits under the finger: the star itself or its name both count, with a little room for a fingertip
+function litStarAt(x, y){
+  let best = -1, bd = 1e9;
+  const dO = Math.hypot(x - orb.x, y - orb.y);   // a tap on the light's own body stays a tap on the light, unless a star sits even closer
+  nodes.forEach((n, i) => { if (n.lab < .3) return;
+    const r = n.el.getBoundingClientRect(), inLab = x > r.left - 14 && x < r.right + 14 && y > r.top - 16 && y < r.bottom + 14;
+    const d = Math.hypot(x - n.sx, y - n.sy); if ((d < 38 || inLab) && d < bd && !(dO < orb.R*.9 && dO < d)){ bd = d; best = i; } });
+  return best;
+}
+function tapEnter(i){
+  retractAll(); const f = {node: i, g: 1, A: 1, bend: (rand() - .5)*1.4, ph: rand()*6.28, dying: false}; fils.push(f);
+  foundHold = true; usedTap = true; snd.tap(); enter(f);
+}
 function enter(f){
   state = 'enter'; fils.forEach(o => { if (o !== f) o.dying = true; });
-  clearTimeout(sayTimer); sayEl.style.opacity = 0;   // the guidance has done its job
   const n = nodes[f.node];
   ent = {f, n, s:0, sx: orb.x, sy: orb.y, bend: f.bend};
 }
@@ -956,7 +970,7 @@ function startMod(key, ctx = {}){
 }
 function exitMod(){
   if (!mod) return;
-  const m = mod; m.timers.forEach(clearTimeout); mod = null; backT = T;
+  const m = mod; m.timers.forEach(clearTimeout); mod = null;
   if (m.h.exit) m.h.exit(m);
   hush(); for (const q of words) if (q.st === 'user') absorbInk(q);
   clearChoices(); closeField(); closePanel(); arcEl.classList.remove('on'); anonEl.innerHTML = '';
@@ -972,7 +986,7 @@ function finishMod(note, emo){   // a finished moment becomes a star in the sky
   later(() => { exitMod(); say('这一刻，收进了你的星空', 3200); $('#skyBtn').classList.add('new'); }, 1900);
 }
 $('#back').onclick = () => { snd.tap(); exitMod(); };
-for (const n of nodes) if (n.kind === 'm'){ const c = MODS[NAME2MOD[n.name]].color, d = document.createElement('i'); d.className = 'dot'; d.style.background = c; d.style.color = c; n.el.prepend(d); }   // a feature star: a small dot in its colour, unlike memories and moods
+for (const n of nodes) if (n.kind === 'm'){ const c = MODS[NAME2MOD[n.name]].color, d = document.createElement('i'); d.className = 'dot'; d.style.background = c; d.style.color = c; n.el.prepend(d); n.el.classList.add('feat'); }   // a feature star: a small dot in its colour, unlike memories and moods
 const MEM = {'上周的面试': '我记得，那天你有点紧张', '妈妈的电话': '我记得，那通电话之后你很安静', '楼下那只猫': '我记得，你说它又来窗台了'};
 const ESTAR = {'委屈': '委屈', '松了口气': '平静', '有点累': '心累'};
 function openNode(n){
@@ -1800,8 +1814,8 @@ function frame(now){
   if (state === 'hold' && mod){ state = 'free'; holdT = 0; }
   if (state === 'hold'){
     holdT += dt;
-    if (fs > 150){ state = 'free'; holdT = 0; }
-    else if (holdT > .45){ rest.x = orb.x; rest.y = orb.y; startFils(); }
+    if (fs > 130){ state = 'free'; holdT = 0; }
+    else if (holdT > .5){ rest.x = orb.x; rest.y = orb.y; startFils(); }
   }
   if (state === 'fil' && finger.down){
     // directions are read from where the threads were spun, so the light can travel while the finger chooses
@@ -1814,10 +1828,9 @@ function frame(now){
     if (sel >= 0){ const n = nodes[sel]; if (Math.hypot(orb.x - n.sx, orb.y - n.sy) < Math.max(28, R*.9)) arrive(n); }
     else if (vl > 110){ retractAll(); state = 'free'; holdT = 0; }
   }
-  if (!mod && !finger.down && foundHold && !saidTap && !usedUnsaid && ((backT >= 0 && t - backT > 2.5) || playT > 12) && t - lastGuide > 6){ say('轻点我一下，告诉我你现在怎么样。', 5200); saidTap = true; }
-  if (!mod && !finger.down && !saidHold && !foundHold && (playT > 3 || (t > 9 && !touched))){ say('试试按住我，别动。', 5200); saidHold = true; lastGuide = t; }
-  if (state === 'fil' && !saidSlide){ saidSlide = true; lastGuide = t; say('顺着一根光丝，往那颗星滑过去', 5200); }
-  if (missT && !mod && state === 'free' && t - missT > .3 && misses < 3){ missT = 0; say(misses === 1 ? '再往星星那边多滑一点，再松手' : '滑过去一点就可以松手了', 4200); lastGuide = t; }
+  if (!mod && !finger.down && (saidHold || foundHold) && !saidTap && !usedUnsaid && playT > 22){ say('轻点我一下，告诉我你现在怎么样。', 5200); saidTap = true; }
+  if (!mod && !finger.down && !usedTap && !saidStarTap && state === 'free' && nodes.some(n => n.kind === 'm' && n.lab > .8)){ saidStarTap = true; hint('点一下亮起的星星，就能进去', 4200); }
+  if (!mod && !finger.down && !saidHold && !foundHold && playT > 10){ say('试试按住我，别动。', 4600); saidHold = true; }
   if (!mod && !skyOpen && idleT > 20 && t - lastIdleSay > 60 && state === 'free'){ say('我在这儿。'); lastIdleSay = t; }
   if (t > 1.9 && !touched && !mod && !skyOpen && !OPEN && !sayEl.dataset.done){ sayEl.dataset.done = 1; sayEl.dataset.intro = 1; say('手指到哪儿，我就跟到哪儿。', 6000); }
 
@@ -1910,9 +1923,8 @@ function frame(now){
     n.lit += (sstep(.52, .86, light) - n.lit)*(1 - Math.exp(-4*dt));   // only stars close to the light wake up
     if (n.lit > .55) n.seen = 1;
     if (n.lit > .5 && !n.on){ n.on = 1; n.pulse = Math.max(n.pulse, .55); if (touched && !mod) snd.star(i); } else if (n.lit < .2) n.on = 0;   // a small spark as the light reaches it
-    const fb = n.kind === 'm' ? (.17 + .12*(.5 + .5*Math.sin(t*.9 + n.ph)))*(state === 'hold' ? 2 : 1) : 0;   // feature stars: a faint, slow glow so they can be found
-    n.b = ((.006 + .008*tw)*n.k + fb + n.lit*(2.1 + .4*tw) + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth*(1 - .9*dim);
-    n.size = (1.1 + n.k*.9)*(n.kind === 'm' ? 1.35 : 1)*(1 + n.lit*1.6 + n.att*.4 + n.vis*.25 + n.pulse*.8);
+    n.b = ((.006 + .008*tw)*n.k + n.lit*(2.1 + .4*tw) + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth*(1 - .9*dim);
+    n.size = (1.1 + n.k*.9)*(1 + n.lit*1.6 + n.att*.4 + n.vis*.25 + n.pulse*.8);
     U_NODES.set([n.sx, H - n.sy, n.size, n.b], i*4);
     U_NODEF[i] = FOCUS ? Math.max(n.lit, n.att, n.vis*.6) : 1;
     const want = Math.max(n.att*(sel >= 0 ? (sel === i ? 1 : .4) : .9), n.lit, n.pulse);
@@ -1921,7 +1933,7 @@ function frame(now){
       const L = Math.min(n.lab, 1);
       n.el.style.opacity = L < .02 ? '0' : (sstep(.12, 1, L)*Math.max(0, 1 - dim*1.6)).toFixed(3);
       n.el.style.filter = `blur(${((1 - L)*3).toFixed(2)}px)`;
-      n.el.style.transform = `translate(${(n.sx).toFixed(1)}px,${(n.sy + 14 + n.size*1.6 + (1 - L)*4).toFixed(1)}px) translateX(-50%) scale(${(1 + .34*sstep(.15, 1, n.lab)).toFixed(3)})`;
+      n.el.style.transform = `translate(${(n.sx).toFixed(1)}px,${(n.sy + 14 + n.size*1.6 + (1 - L)*4).toFixed(1)}px) translateX(-50%) scale(${(1 + (n.kind === 'm' ? .5 : .34)*sstep(.15, 1, n.lab)).toFixed(3)})`;
     }
   });
 
