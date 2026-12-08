@@ -48,7 +48,7 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
   <p class="lede">按客户的意见改了两处，下面四张是定格的效果图。点「亲手试」可以在手机上拖着光玩。</p>
 
   <h2>藏起来的话：金沙聚成字，再散成沙</h2>
-  <p class="sub">光找到它时，周围飘起细细的金沙，有一些是从光里流出来的，顺着弧线飞过去，落在笔画上，一个字一个字聚成形，沙子再慢慢隐进字里，整句完成后才盖上「栖」字印。光走开一会儿，字从上到下碎成金沙，轻轻飘落、熄灭。整个过程沙和字是同一处、同一种金色，不会有一下子出现或消失的割裂感。</p>
+  <p class="sub">光找到它时，周围飘起细细的金沙，有一些是从光里流出来的，顺着弧线飞过去，落在笔画上，一个字一个字聚成形，沙子再慢慢隐进字里，整句完成后才盖上「栖」字印。光走开一会儿，字从上到下碎成金沙，轻轻飘落、熄灭；之后它会悄悄藏到别处，换成另一句话，等光再去找。整个过程沙和字是同一处、同一种金色，不会有一下子出现或消失的割裂感。</p>
   <div class="grid g4" id="must"></div>
 
   <h2>连上标签后，拖着走不再断</h2>
@@ -67,10 +67,10 @@ const MUST = [
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
   <div class="card">
-    <div class="screen"><iframe src="proto.html?v=10#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <div class="screen"><iframe src="proto.html?v=11#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
     <h3>${esc(name)}</h3>
     <p>${esc(desc)}</p>
-    <a href="proto.html?v=10${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+    <a href="proto.html?v=11${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
 document.getElementById('must').innerHTML = MUST.map(card).join('');
 // each still is rendered at a real iPhone size (390 × 844) and scaled to fit its card
