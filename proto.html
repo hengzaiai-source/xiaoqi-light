@@ -348,7 +348,7 @@ function placeInk(q, avoidOrb){
     const x = .1 + irand()*.8, y = .12 + irand()*Math.max(.05, .82 - (h + 60)/H - .12);
     const cx = x*W, cy = y*H + h/2;
     if (avoidOrb && Math.hypot(cx - orb.x, cy - orb.y) < orb.R*REACH*(looser ? 6 : 9)) continue;
-    if (!avoidOrb && !looser && Math.hypot(cx - W/2, cy - H*.52) < Math.min(W*.42, 170)*(loose ? .7 : 1)) continue;   // not right beside the light at first: they are to be found
+    if (!avoidOrb && Math.hypot(cx - W/2, cy - H*.52) < Math.min(W*.42, 170)*(looser ? .65 : loose ? .8 : 1)) continue;   // not right beside the light at first: they are to be found
     if (nodes.some(n => Math.abs(n.fx*W - cx) < (looser ? 30 : loose ? 48 : 72) && Math.abs(n.fy*H + 14 - cy) < h/2 + (looser ? 10 : 30))) continue;
     if (secrets.some(o => o !== q && o.fx >= 0 && Math.abs(o.fx*W - cx) < (looser ? 60 : loose ? 90 : 130) && Math.abs(o.fy*H + o.h/2 - cy) < (o.h + h)/2 + 24)) continue;
     q.fx = x; q.fy = y; q.h = h; return true;
@@ -430,7 +430,7 @@ if (LOOK === 3){
 const lines = $('#lines'), lctx = lines.getContext('2d');
 const orb = {x: W/2, y: H*.52, vx:0, vy:0, mass:1, R:R0, heat:0, pop:0, px: W/2, py: H*.52};
 const rest = {x: W/2, y: H*.52};
-if (INK) for (let i = 0; i < 3; i++){
+if (INK) for (let i = 0, nInk = W < 520 ? 2 : 3; i < nInk; i++){   // two notes on a phone, three on wider screens
   const el = document.createElement('div'); secretEl.appendChild(el);
   const q = {el, txt: '', fx: -1, fy: 0, h: 0, read: 0, away: 0, glow: 0}; secrets.push(q); newInk(q, false);
 }
@@ -727,7 +727,7 @@ function frame(now){
     const dx = n.sx - orb.x, dy = n.sy - orb.y, dz = (n.k - 1)*260, L2 = (R*REACH*7.6)**2;
     const light = L2/(dx*dx + dy*dy + dz*dz + L2);
     const tw = .5 + .5*Math.sin(t*(.6 + n.k*.5) + n.ph);
-    n.lit += (sstep(.4, .8, light) - n.lit)*(1 - Math.exp(-4*dt));
+    n.lit += (sstep(.52, .86, light) - n.lit)*(1 - Math.exp(-4*dt));   // only stars close to the light wake up
     if (n.lit > .55) n.seen = 1;
     n.b = ((.006 + .008*tw)*n.k + n.lit*.6 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
     n.size = (1.1 + n.k*.9)*(1 + n.lit*.9 + n.att*.4 + n.vis*.25 + n.pulse*.8);
