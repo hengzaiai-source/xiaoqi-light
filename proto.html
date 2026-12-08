@@ -343,15 +343,19 @@ function pickInk(){
   const t = pool[Math.floor(irand()*pool.length)]; usedInk.add(t); return t;
 }
 function placeInk(q){
-  const h = q.txt.length*22*1.55 + 30, RR = orb.R*REACH, cands = [];
+  const h = q.txt.length*22*1.55 + 30, RR = R0*REACH, cands = [];
   for (let k = 0; k < 300; k++){
-    const loose = k >= 200;   // a crowded sky: then only keep clear of the stars themselves
+    const loose = k >= 200, darkR = RR*(k < 150 ? 6.6 : 5.6);   // outside the light's reach (stars wake within about RR*6)   // a crowded sky: then only keep clear of the stars themselves
     const x = .08 + irand()*.84, y = .1 + irand()*Math.max(.05, .84 - (h + 60)/H - .1);
     const cx = x*W + 11, top = y*H;
-    const dOrb = Math.hypot(cx - orb.x, clamp(orb.y, top, top + h) - orb.y);
-    if (dOrb < RR*7.5) continue;                                                     // only where the light is not
+    // keep clear of the light, where it is heading, and (while there is room) where it has been playing lately
+    const ax = orb.x + clamp(orb.vx*.7, -160, 160), ay = orb.y + clamp(orb.vy*.7, -160, 160);
+    const dist = (px, py) => Math.hypot(cx - px, clamp(py, top, top + h) - py);
+    let dOrb = Math.min(dist(orb.x, orb.y), dist(ax, ay));
+    if (k < 150) for (const p of orbTrail) dOrb = Math.min(dOrb, dist(p[0], p[1]) + 30);
+    if (dOrb < darkR) continue;                                                      // only where the light is not
     if (nodes.some(n => loose ? Math.abs(n.sx - cx) < 22 && n.sy > top - 30 && n.sy < top + h
-      : Math.abs(n.sx - cx) < n.name.length*8 + 20 && n.sy + 36 > top - 30 && n.sy - 8 < top + h)) continue;   // never over a star or its name
+      : Math.abs(n.sx - cx) < n.name.length*12 + 28 && n.sy + 40 > top - 30 && n.sy - 12 < top + h)) continue;   // never over a star or its name
     if (q.lx != null && Math.hypot(cx - q.lx, top - q.ly) < 120) continue;           // somewhere new each time
     cands.push([dOrb, x, y]);
   }
@@ -438,7 +442,8 @@ const rest = {x: W/2, y: H*.52};
 // one hidden line at a time. It answers from the dark: when the light has rested for a while,
 // it gathers out of gold sand in a dark spot far from the light. If the light comes near, it scatters;
 // after that, a quiet pause before the next line.
-let inkCool = INKSTILL ? 0 : 2, stillT = 0;
+let inkCool = INKSTILL ? 0 : 2, stillT = 0, trailT = 0;
+const orbTrail = [];   // where the light has been over the last few seconds
 const INK_REST = 1.2, INK_STAY = 4.5, INK_GAP = 3;   // light resting before an answer; how long a line stays; pause before the next
 if (INK){ const el = document.createElement('div'); secretEl.appendChild(el); const q = {el, txt: '', fx: -1, fy: 0, h: 0, tt: 0}; secrets.push(q); newInk(q); }
 const finger = {down:false, x:0, y:0, vx:0, vy:0, lastT:0};
@@ -786,9 +791,10 @@ function frame(now){
   if (INK){
     const RR = R*REACH;
     const q = secrets[0];
-    stillT = state === 'free' && Math.hypot(orb.vx, orb.vy) < 45 ? stillT + dt : 0;
+    stillT = state !== 'enter' && Math.hypot(orb.vx, orb.vy) < 45 ? stillT + dt : 0;
+    if ((trailT += dt) > .25){ trailT = 0; orbTrail.push([orb.x, orb.y]); if (orbTrail.length > 16) orbTrail.shift(); }   // the light has stopped, finger on the screen or not
     inkCool -= dt; q.tt += dt;
-    if (q.st === 'hidden' && inkCool <= 0 && stillT > INK_REST){
+    if (q.st === 'hidden' && inkCool <= 0 && (!INKSTILL || stillT > INK_REST)){   // moving or resting: an answer gathers in the dark
       if (placeInk(q)) formInk(q, q.fx*W + cam.x*-.25, q.fy*H + cam.y*-.25);   // the light is resting: an answer gathers in the dark
       else inkCool = 1;
     }
@@ -796,7 +802,7 @@ function frame(now){
       const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25;
       q.ox = x; q.oy = y; q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
       const d = Math.hypot(x + 11 - orb.x, clamp(orb.y, y, y + q.h) - orb.y);
-      if ((q.st === 'form' || q.st === 'shown') && !INKSTILL && (d < RR*4.6 || (q.st === 'shown' && q.tt > INK_STAY))) scatterInk(q);   // shy of the light; or simply time to go
+      if ((q.st === 'form' || q.st === 'shown') && !INKSTILL && (d < RR*3.2 || (q.st === 'shown' && q.tt > INK_STAY))) scatterInk(q);   // shy of the light; or simply time to go
       const chars = inkChars(q), n = chars.length;
       if (q.st === 'form'){
         chars.forEach((i, k) => { const a = sstep(k*CH_STEP + CH_IN*.7, k*CH_STEP + CH_IN*1.25, q.tt);

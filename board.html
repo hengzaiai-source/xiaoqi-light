@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060507">
 <title>小栖 · 效果图</title>
-<meta name="claude:search" content="小栖液态光原型的效果图页：四张手机画面定格：干净的黑暗、被照到才亮起的星星名字，以及光停下后，藏起来的话在远处暗处从金沙里一个字一个字聚成、带「栖」字印的过程。深色背景，每张都能点开亲手试。">
+<meta name="claude:search" content="小栖液态光原型的效果图页：四张手机画面定格：干净的黑暗、被照到才亮起的星星名字，以及藏起来的话只在没被照亮的暗处从金沙里一个字一个字聚成、带「栖」字印的过程。深色背景，每张都能点开亲手试。">
 <style>
 /* VOICE   安静、克制，让画面自己说话
    IDEA    暗房里挂着几张刚冲出来的样片，等人挑
@@ -50,8 +50,8 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
   <h2>星星被照亮时，明显亮起来</h2>
   <p class="sub">没照到时，星星仍是几乎看不见的小光点；光一靠近，它会闪一下，然后变成一颗带暖色光晕的亮星，名字浮出来再放大。亮度比上一版高了两倍多，一眼就看得出变化。</p>
 
-  <h2>藏起来的话：节奏更轻快</h2>
-  <p class="sub">拖着光走的时候不会出现。光停下约一秒，离光最远的一片黑暗里，金沙聚成一句话（约两秒聚成），停留约四秒，然后自己碎成金沙落下；光靠近它也会马上散开。散去三秒后，只要光停着，下一句就会在另一片暗处、换成另一句话出现。光一直停着，大约每十秒有一句，读得完，也不会等太久。同一时间只有一句，只在暗处出现，避开星星和名字。</p>
+  <h2>藏起来的话：只在暗处出现</h2>
+  <p class="sub">拖着光走的时候、停下的时候都会出现，但永远只出现在没被照亮的暗处：离光够远，也避开光正要去的方向和刚刚一直在玩的那片区域，所以出现后读得完。金沙约两秒聚成一句话，停留约四秒，然后自己碎成金沙落下；光直接碰到它，它也会马上散开。散去三秒后，下一句会在另一片暗处、换成另一句话出现，大约每十秒一句。同一时间只有一句，避开星星和名字。</p>
   <div class="grid g4" id="must"></div>
 
   <h2>连上标签后，拖着走不再断</h2>
@@ -64,16 +64,16 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
 const MUST = [
   ['1', '没照到', '干净的黑暗，星星只剩几乎看不见的小光点。', 'still-dark', ''],
   ['2', '照到时', '光靠近，星星变成带光晕的亮星，名字浮出来再放大。', 'still-lit', ''],
-  ['3', '光停下后', '远处的黑暗里，金沙沿着弧线飞向笔画，前面的字已经聚成，后面的还在路上。', 'still-sand', ''],
+  ['3', '暗处聚拢中', '没被照亮的黑暗里，金沙沿着弧线飞向笔画，前面的字已经聚成，后面的还在路上。', 'still-sand', ''],
   ['4', '聚成之后', '暗处的一句金色竖排的话，末尾一枚「栖」字印；光靠近它就散成金沙。', 'still-ink', '']
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
   <div class="card">
-    <div class="screen"><iframe src="proto.html?v=13#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <div class="screen"><iframe src="proto.html?v=15#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
     <h3>${esc(name)}</h3>
     <p>${esc(desc)}</p>
-    <a href="proto.html?v=13${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+    <a href="proto.html?v=15${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
 document.getElementById('must').innerHTML = MUST.map(card).join('');
 // each still is rendered at a real iPhone size (390 × 844) and scaled to fit its card
