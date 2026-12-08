@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060507">
 <title>小栖 · 效果图</title>
-<meta name="claude:search" content="小栖液态光原型的效果图页：四张手机画面定格：干净的黑暗、被照到才亮起的星星名字，以及藏起来的话只在没被照亮的暗处从金沙里一个字一个字聚成、带「栖」字印的过程。深色背景，每张都能点开亲手试。">
+<meta name="claude:search" content="小栖液态光原型 v17 的效果图页：十张手机画面定格，展示在定稿手感上新增的功能——说不出口（雾玻璃、心里的天气、身体地图、让光猜猜）、呼吸、释放、睡前放下、被听见、有人陪、一件小事、情绪星空，以及可关的环境声。深色背景，每张都能点开亲手试。">
 <style>
 /* VOICE   安静、克制，让画面自己说话
    IDEA    暗房里挂着几张刚冲出来的样片，等人挑
-   PICTURE 并排的手机画面定格，每张停在"光照到"的那一刻
+   PICTURE 并排的手机画面定格，每张停在一个功能最好看的那一刻
    COLOUR  近黑 #060507；烛金 #FFC98A 只用在编号和链接上
    TYPE    iPhone 系统字体（苹方），细字重、留白
-   LAYOUT  标题、必改的两张对照、三个可选方向；手机上两列 */
+   LAYOUT  标题，三组功能各一行卡片，最后一段讲声音与安全；手机上两列 */
 :root{color-scheme:dark;--bg:#060507;--ink:#f3e9de;--dim:rgba(243,233,222,.6);--line:rgba(255,220,180,.1);--gold:#ffc98a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -44,41 +44,54 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
 </head>
 <body>
 <div class="wrap">
-  <h1>小栖：星星亮起来，暗处有回应</h1>
-  <p class="lede">按客户的意见改了两处，下面四张是定格的效果图。点「亲手试」可以在手机上拖着光玩。</p>
+  <h1>小栖：光会陪你做的事</h1>
+  <p class="lede">在定稿的手感上加了八个功能。黑暗、星星和藏起来的话都没变；按住光、拖到一颗功能星星上，就会进入那件事。轻点光，可以换种方式说出现在的心情。每张都能点「亲手试」。</p>
 
-  <h2>星星被照亮时，明显亮起来</h2>
-  <p class="sub">没照到时，星星仍是几乎看不见的小光点；光一靠近，它会闪一下，然后变成一颗带暖色光晕的亮星，名字浮出来再放大。亮度比上一版高了两倍多，一眼就看得出变化。</p>
+  <h2>说不出口的时候</h2>
+  <p class="sub">轻点一下光，四根细光丝连出四种说法：雾玻璃、心里的天气、身体地图、让光猜猜。说完后，小栖会问一句「你是不是有点……？」。答「对」就进入适合的功能；答「不太对」可以换一种，也可以说「我也说不清」。</p>
+  <div class="grid g3" id="g1"></div>
 
-  <h2>藏起来的话：只在暗处出现</h2>
-  <p class="sub">拖着光走的时候、停下的时候都会出现，但永远只出现在没被照亮的暗处：离光够远，也避开光正要去的方向和刚刚一直在玩的那片区域，所以出现后读得完。金沙约两秒聚成一句话，停留约四秒，然后自己碎成金沙落下；光直接碰到它，它也会马上散开。散去三秒后，下一句会在另一片暗处、换成另一句话出现，大约每十秒一句。同一时间只有一句，避开星星和名字。</p>
-  <div class="grid g4" id="must"></div>
+  <h2>四个安顿自己的方式</h2>
+  <p class="sub">小栖说的话都是金色的，从金沙里聚起来。你自己写的话是冷白色的，会碎成沙，被光吸进去。界面上的提示和选项一律用磨砂的白色胶囊，三种字不会混在一起。</p>
+  <div class="grid g4" id="g2"></div>
 
-  <h2>界面上的字，和藏起来的话分开</h2>
-  <p class="sub">操作提示（比如「手指到哪儿，我就跟到哪儿」）移到屏幕更靠上的位置，放进一枚磨砂半透明的小胶囊里：冷白色、横排、左边一颗轻轻呼吸的小白点，一看就是界面在说话。藏起来的话则是金色、竖排、从金沙里聚成，两者不会混淆。左下角原来的「小栖是 AI」换成藏起来的话末尾那枚「栖」字印，旁边保留小小的「AI」字样，作为 AI 身份的提示。</p>
+  <h2>陪伴，和留下来的星星</h2>
+  <p class="sub">每做完一件事，就会有一颗那件事颜色的星星从光里升起，收进「星空」（右下角）。星空按日子排开，点一颗就能看到那天、那件事和那时的心情。打开时已经放了几颗标着「示例」的星星。</p>
+  <div class="grid g3" id="g3"></div>
 
-  <h2>连上标签后，拖着走不再断</h2>
-  <p class="sub">之前按住伸出光丝后，光会停在原地，等手指快到星星时再自己飞过去，中间不听手指，所以像断了一下。现在光一直跟着手指：沿着选中的那根光丝滑过去，到了星星就亮一下、浮出那句话，手指继续拖，光继续跟，全程不会停顿。松手时如果已经走了一段，光会自己补完剩下的路；这时再碰屏幕，光立刻回到手指下。</p>
+  <h2>声音、安全和 AI 身份</h2>
+  <p class="sub">加了很轻的环境声：一层低低的长音，星星亮起时有一声风铃，金沙聚拢时有细碎的光声，呼吸时有气流声。声音全部在网页里实时生成，不需要额外下载；右下角「声音」可以随时关掉。如果说出的话里有想伤害自己的意思，小栖会先接住这句话，再打开求助卡，卡上的心理援助热线 12356 可以直接拨打。左下角「栖」字印旁边的「AI」字样保留。</p>
 
-  <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。星星名称和藏起来的话都是示例文字。效果图里的字取自深夜那一组。两种字都是 iPhone 系统字体，每次打开位置不同，文案跟着时间变。</p>
+  <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。所有文案都是示例；「被听见」的回应是写好的剧本，按住光说话时，会用一句示例话代替语音识别。「有人陪」里醒着的人也是示例。</p>
 </div>
 <script>
 {
-const MUST = [
-  ['1', '没照到', '干净的黑暗，星星只剩几乎看不见的小光点。', 'still-dark', ''],
-  ['2', '照到时', '光靠近，星星变成带光晕的亮星，名字浮出来再放大。', 'still-lit', ''],
-  ['3', '暗处聚拢中', '没被照亮的黑暗里，金沙沿着弧线飞向笔画，前面的字已经聚成，后面的还在路上。', 'still-sand', ''],
-  ['4', '聚成之后', '暗处的一句金色竖排的话，末尾一枚「栖」字印；光靠近它就散成金沙。', 'still-ink', '']
+const V = 17;
+const G1 = [
+  ['1', '轻点光', '四根细光丝连出四种说法。轻点空白处就回到黑暗。', 'm-unsaid', 'open-unsaid'],
+  ['2', '心里的天气', '选一种天气，再拖一拖有多强烈。身体地图、雾玻璃也是这样的磨砂卡片。', 'm-weather', 'open-unsaid'],
+  ['3', '光猜一猜', '金色的问句，下面是「对」和「不太对」。答对了，就进入适合的功能。', 'm-confirm', 'open-unsaid']
+];
+const G2 = [
+  ['4', '呼吸', '光自己就是节拍：吸气 4 秒时变大，停 2 秒，呼气 6 秒时变小，一共三轮。上方的胶囊会倒数。', 'm-breathe', 'open-breathe'],
+  ['5', '释放', '把烦心事写下来交给光。字会碎成沙，一粒粒被光吸走，然后小栖说「它已经不在这里了」。', 'm-vent', 'open-vent'],
+  ['6', '睡前放下', '放不下的事一件件放进光里，光会稍微变大一点。还可以记下三件小小的好事，最后道一声晚安，屏幕慢慢暗下去。', 'm-night', 'open-night'],
+  ['7', '被听见', '可以打字，也可以按住光说话。小栖用金色的字回应：先说出你的感受，再接着问，聊三轮后，会问要不要做点让心松一些的事。', 'm-talk', 'open-talk']
+];
+const G3 = [
+  ['8', '有人陪', '黑暗里亮起其他醒着的人的小光点。点亮一盏，它会把光传给你，有时也会有人点亮你。', 'm-lonely', 'open-lonely'],
+  ['9', '一件小事', '累的时候，从三件很小的事里挑一件。光的周围会有一圈细细的时间环，做完点一下就好。', 'm-task', 'open-low'],
+  ['10', '情绪星空', '每做完一件事，就多一颗星。颜色对应做的是哪件事；点一颗，就能看到那一刻。', 'm-sky', 'open-sky']
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
   <div class="card">
-    <div class="screen"><iframe src="proto.html?v=16#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <div class="screen"><iframe src="proto.html?v=${V}#still-${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
     <h3>${esc(name)}</h3>
     <p>${esc(desc)}</p>
-    <a href="proto.html?v=16${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+    <a href="proto.html?v=${V}#${live}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
-document.getElementById('must').innerHTML = MUST.map(card).join('');
+[['g1', G1], ['g2', G2], ['g3', G3]].forEach(([id, list]) => document.getElementById(id).innerHTML = list.map(card).join(''));
 // each still is rendered at a real iPhone size (390 × 844) and scaled to fit its card
 const fit = () => document.querySelectorAll('.screen').forEach(el => el.style.setProperty('--k', (el.clientWidth/390).toFixed(4)));
 fit(); addEventListener('resize', fit);

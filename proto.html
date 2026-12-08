@@ -30,8 +30,7 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
    Xiaoqi's hidden lines: vertical, gold, gathered out of drifting gold sand one character at a time,
    hung from a hairline and signed with a small 栖 seal, like a note tucked into the dark. */
 #secret i{font-style:normal;display:inline-block;opacity:0}
-#sand{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
-.ink #sand{display:block}
+#sand{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #secret div::before{content:"";position:absolute;left:50%;top:-34px;width:1px;height:26px;
   background:linear-gradient(rgba(255,190,120,0),rgba(255,200,140,.7));opacity:0;transform:scaleY(0);transform-origin:50% 0;transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
 #secret div.w::before{opacity:1;transform:none}
@@ -78,30 +77,142 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
 @media (prefers-reduced-motion:reduce){.say,.hint{transition:none}.say::before{animation:none}}
 .demo .foot,.demo .say,.demo .hint{display:none}
 .demo #gl{pointer-events:none}
+/* ---------- modules (v17): what the light does with you ----------
+   Xiaoqi's words: gold, gathered from sand. The person's own words: cool white, and they crumble into the light.
+   Everything the interface says or offers: cool white, in frosted capsules. */
+:root{--sys:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+#words{position:fixed;inset:0;pointer-events:none}
+#words div{position:absolute;white-space:nowrap;opacity:0;font:300 22px/1 var(--sys);letter-spacing:.08em;
+  color:#ffd29a;text-shadow:0 0 10px rgba(255,150,60,.5),0 0 2px rgba(255,200,140,.5)}
+#words div.cool{font-size:20px;color:rgba(238,241,250,.92);text-shadow:0 0 10px rgba(170,190,255,.35)}
+#words i{font-style:normal;display:inline-block;opacity:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.cap{appearance:none;display:inline-flex;white-space:nowrap;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;cursor:pointer;
+  font:300 15px/1.3 var(--sys);letter-spacing:.08em;color:rgba(236,240,250,.88);background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);transition:background .3s ease,color .3s ease,opacity .3s ease}
+.cap.p{background:rgba(255,255,255,.14);color:#f6f8ff;border-color:rgba(255,255,255,.26)}
+.cap:active{background:rgba(255,255,255,.22)}
+.cap[disabled]{opacity:.35;cursor:default}
+.cap:focus-visible,.wx button:focus-visible,.bodymap button:focus-visible,.px:focus-visible{outline:1px solid rgba(220,230,255,.85);outline-offset:2px}
+.choices{position:fixed;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 20px;
+  opacity:0;pointer-events:none;transform:translateY(6px);visibility:hidden;transition:opacity .6s ease,transform .6s ease,visibility 0s .6s}
+.choices.on{opacity:1;pointer-events:auto;transform:none;visibility:visible;transition-delay:0s}
+.field{position:fixed;left:16px;right:16px;max-width:520px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom) + 62px + var(--kb,0px));
+  display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 18px;border-radius:26px;
+  background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+  opacity:0;pointer-events:none;transform:translateY(10px);visibility:hidden;transition:opacity .5s ease,transform .5s ease,visibility 0s .5s}
+.field.on{opacity:1;pointer-events:auto;transform:none;visibility:visible;transition-delay:0s}
+.field textarea{flex:1;height:40px;resize:none;border:0;background:none;color:rgba(242,245,252,.94);font:300 16px/1.5 var(--sys);letter-spacing:.04em;padding:8px 0;outline:none;
+  -webkit-user-select:text;user-select:text}
+.field textarea::placeholder{color:rgba(232,236,246,.42)}
+.field button{flex:none;min-height:40px;padding:0 16px;border-radius:20px;border:0;background:rgba(255,214,160,.16);color:#ffe2bd;font:400 15px/1 var(--sys);letter-spacing:.06em;cursor:pointer}
+.arc button{position:fixed;left:0;top:0;transform:translate(-50%,-50%) scale(.86);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1),visibility 0s .6s}
+.arc.on button{opacity:1;transform:translate(-50%,-50%);pointer-events:auto;visibility:visible;transition-delay:0s}
+.panel{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px + var(--kb,0px));max-width:440px;margin:0 auto;padding:20px 18px 16px;border-radius:24px;
+  background:rgba(16,15,22,.74);border:.5px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);
+  color:rgba(236,240,250,.9);opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden;transition:opacity .5s ease,transform .5s ease,visibility 0s .5s;z-index:4}
+.panel.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
+.panel h3{margin:0;font:400 17px/1.4 var(--sys);letter-spacing:.1em}
+.panel p{margin:4px 0 14px;font-size:14px;line-height:1.6;color:rgba(232,236,246,.56)}
+.panel .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+.px{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:rgba(232,236,246,.5);font:300 22px/1 var(--sys);cursor:pointer}
+.fogt{display:block;width:100%;min-height:150px;resize:none;border:0;border-radius:16px;padding:14px;background:rgba(200,215,240,.07);
+  color:rgba(240,243,250,.94);font:300 17px/1.7 var(--sys);letter-spacing:.04em;outline:none;-webkit-user-select:text;user-select:text;
+  transition:color 1.8s ease,text-shadow 1.8s ease}
+.fogt.fogged{color:transparent;text-shadow:0 0 9px rgba(225,232,246,.75)}
+.wx{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.wx button{appearance:none;border:.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);border-radius:16px;min-height:74px;padding:0;
+  color:rgba(236,240,250,.8);font:300 13px/1 var(--sys);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:background .3s,border-color .3s}
+.wx button.sel{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.38);color:#fff}
+.wx svg{width:26px;height:26px;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lvl{display:flex;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:rgba(232,236,246,.56)}
+.lvl input{flex:1;min-height:32px;accent-color:#dfe6ff}
+.bodymap{position:relative;width:240px;height:300px;margin:0 auto}
+.bodymap svg{position:absolute;inset:0;fill:rgba(255,255,255,.035);stroke:rgba(225,232,246,.3);stroke-width:1}
+.bodymap button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.bodymap button::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;
+  background:rgba(220,230,255,.55);box-shadow:0 0 10px rgba(200,215,255,.6);animation:breathe 2.6s ease-in-out infinite}
+.bodymap button.sel::after{width:16px;height:16px;margin:-8px;background:#ffd29a;box-shadow:0 0 16px rgba(255,190,110,.9)}
+.bsel{min-height:24px;text-align:center;font-size:15px;letter-spacing:.08em;color:#f3f5ff}
+.emos{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.emos h4{margin:12px 0 8px;font:400 13px/1 var(--sys);letter-spacing:.12em;color:rgba(232,236,246,.5);display:flex;align-items:center;gap:7px}
+.emos h4 i{width:7px;height:7px;border-radius:50%}
+.emos div{display:flex;flex-wrap:wrap;gap:8px}
+.emos .cap{min-height:40px;padding:0 15px;font-size:14px}
+#anon span{position:fixed;left:0;top:0;pointer-events:none;font:300 12px/1 var(--sys);letter-spacing:.14em;color:rgba(214,226,255,.82);white-space:nowrap;
+  text-shadow:0 0 8px rgba(120,150,255,.5);opacity:0;transition:opacity .9s ease}
+.sky{position:fixed;inset:0;z-index:6;background:radial-gradient(120% 90% at 50% 32%,#0d0b16 0%,#040305 72%);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s ease,visibility 0s .7s}
+.sky.open{opacity:1;pointer-events:auto;visibility:visible;transition-delay:0s}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.sky header{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 22px);text-align:center;pointer-events:none}
+.sky h2{margin:0;font:300 20px/1.3 var(--sys);letter-spacing:.24em;color:#f3f0fa}
+.sky header p{margin:6px 0 0;font-size:13px;letter-spacing:.12em;color:rgba(232,236,246,.5)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:12px auto 0;max-width:330px;font-size:12px;letter-spacing:.08em;color:rgba(232,236,246,.55)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:6px;height:6px;border-radius:50%}
+.skycard{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 78px);max-width:400px;margin:0 auto;padding:16px 18px;border-radius:20px;
+  background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.skycard.on{opacity:1;transform:none}
+.skycard .d{font-size:12px;letter-spacing:.12em;color:rgba(232,236,246,.5)}
+.skycard .e{margin-top:6px;font:400 17px/1.4 var(--sys);letter-spacing:.06em;color:#f6f4fb;display:flex;align-items:center;gap:8px}
+.skycard .e i{width:8px;height:8px;border-radius:50%}
+.skycard .n{margin-top:4px;font-size:14px;line-height:1.6;color:rgba(232,236,246,.72)}
+.skycard .s{margin-left:auto;font-size:11px;padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.08);color:rgba(232,236,246,.6);letter-spacing:.08em}
+.sky .close{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%)}
+.sky .tip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 200px);text-align:center;font-size:12px;letter-spacing:.12em;color:rgba(232,236,246,.36);pointer-events:none}
+.sheet a.num{color:#ffe2bd;text-decoration:none;border-bottom:1px solid rgba(255,226,189,.35)}
+.typing .hint{bottom:calc(env(safe-area-inset-bottom) + 128px)}
+#back{display:none}
+.in-mod #back{display:inline-block}
+.in-mod #motion{display:none}
+.foot{transition:opacity 2s ease}
+.asleep .foot{opacity:.12}
+.foot button.new{color:#ffe2bd}
+.foot button.new::after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 2px 5px;vertical-align:middle;border-radius:50%;background:#ffd29a;box-shadow:0 0 8px #ffb85f}
+.demo.scene .say,.demo.scene .hint{display:flex}
+@media (prefers-reduced-motion:reduce){.choices,.field,.panel,.arc button,.skycard{transition:none}.bodymap button::after{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="gl" aria-label="一团会跟着手指走的光，名叫小栖"></canvas>
 <div id="secret" aria-hidden="true"></div>
+<div id="words" role="status" aria-live="polite"></div>
 <canvas id="lines" aria-hidden="true"></canvas>
 <canvas id="sand" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div class="say" id="say" role="status" aria-live="polite"></div>
 <div class="hint" id="hint" aria-live="polite"></div>
+<div class="choices" id="choices"></div>
+<form class="field" id="field" autocomplete="off"><textarea id="fieldIn" rows="1" enterkeyhint="send" aria-label="写给小栖"></textarea><button id="fieldBtn" type="submit">交给光</button></form>
+<div class="arc" id="arc"></div>
+<div id="anon" aria-hidden="true"></div>
+<div class="panel" id="panel" role="dialog" aria-label="说不出口"></div>
 <div class="foot">
   <span class="mark" role="img" aria-label="小栖是 AI"><b aria-hidden="true">栖</b><i aria-hidden="true">AI</i></span>
   <div class="r">
+    <button id="back" type="button">回到黑暗</button>
+    <button id="skyBtn" type="button">星空</button>
+    <button id="sndBtn" type="button" aria-pressed="true">声音</button>
     <button id="motion" type="button">转动感应</button>
     <button id="help" type="button">需要帮助</button>
   </div>
 </div>
+<div class="sky" id="sky" role="dialog" aria-modal="true" aria-labelledby="skyT">
+  <canvas id="skyCv" aria-label="情绪星空：点一颗星，看那一刻"></canvas>
+  <header><h2 id="skyT">我的情绪星空</h2><p id="skySub"></p><div class="legend" id="legend"></div></header>
+  <p class="tip">点一颗星，看看那一刻</p>
+  <div class="skycard" id="skyCard" aria-live="polite"></div>
+  <button class="cap close" id="skyClose" type="button">回到光里</button>
+</div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
   <div class="card">
     <h2 id="sheetT">现在就需要有人帮忙</h2>
-    <p>小栖是 AI，不能代替专业的帮助。如果你正处在危险里，或者想伤害自己，请马上联系真人。</p>
-    <p>心理援助热线　<span class="num">12356</span></p>
-    <p>紧急情况　<span class="num">120</span>　或　<span class="num">110</span></p>
-    <small>这是手感原型。光点里的「上周的面试」「妈妈的电话」等记忆是示例。</small>
+    <p id="sheetLead">小栖是 AI，不能代替专业的帮助。如果你正处在危险里，或者想伤害自己，请马上联系真人。</p>
+    <p>心理援助热线　<a class="num" href="tel:12356">12356</a></p>
+    <p>紧急情况　<a class="num" href="tel:120">120</a>　或　<a class="num" href="tel:110">110</a></p>
+    <small>这是演示原型。星星里的「上周的面试」等记忆、「有人陪」里醒着的人、星空里标着「示例」的星星，都是示例；「被听见」的回应是写好的剧本。</small>
     <button id="close" type="button">好</button>
   </div>
 </div>
@@ -158,7 +269,7 @@ const COMP_FS = `precision highp float;
 uniform vec2 uRes, uC, uVel, uTilt; uniform float uScale, uT, uFade, uR, uHeat;
 uniform sampler2D uInk; uniform float uSA[5]; uniform float uSD[5];
 uniform vec4 uDrops[14]; uniform vec2 uFil[40]; uniform float uFilA[5]; uniform float uFilP[5];
-uniform vec4 uNodes[14]; uniform float uNodeF[14]; uniform vec3 uFlash;
+uniform vec4 uNodes[14]; uniform float uNodeF[14]; uniform vec3 uFlash; uniform vec4 uTint;
 ${NOISE}
 void main(){
   vec2 p = gl_FragCoord.xy/uScale;
@@ -202,7 +313,8 @@ void main(){
   float dm = length(q);
   float g1 = uR*uR/(dm*dm+uR*uR*.5);
   float R7 = uR*7.; float g2 = R7*R7/(dm*dm+R7*R7); float R3 = uR*2.6; float g3 = exp(-dm*dm/(R3*R3*2.));
-  col += (1.-body)*(vec3(1.,.62,.3)*g1*.7*(1.+uHeat*.6) + vec3(1.,.5,.22)*g2*.11 + vec3(1.,.58,.26)*g3*.22 + gold*clamp(F,0.,1.)*.55);
+  vec3 h1 = mix(vec3(1.,.62,.3), uTint.rgb, uTint.a), h2 = vec3(1.,.5,.22), h3 = mix(vec3(1.,.58,.26), uTint.rgb, uTint.a);
+  col += (1.-body)*(h1*g1*.7*(1.+uHeat*.6) + h2*g2*.11 + h3*g3*.22 + gold*clamp(F,0.,1.)*.55);
 
   for(int f=0;f<5;f++){ float A=uFilA[f]; if(A<.002) continue;
     float best=1e5; float bs=0.;
@@ -283,6 +395,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // add "demo" to let the light move by itself, or "still" for a frozen effect image (#still-dark, #still-lit, #still-look-b ...)
 const HASH = location.hash;
 const STILL = /still/.test(HASH), DEMO = STILL || /demo/.test(HASH), DARK = /dark/.test(HASH);
+const SCENE = (HASH.match(/still-m-(\w+)/) || [])[1] || null; let sceneFreeze = false;
+const OPEN = (HASH.match(/open-(\w+)/) || [])[1] || null;   // #open-breathe etc: start inside a module (for the board's try-it links)   // #still-m-breathe etc: a frozen moment inside a module
+if (SCENE) document.documentElement.classList.add('scene');
 const LOOK = /look-d/.test(HASH) ? 3 : 0;
 const FOCUS = /look-b/.test(HASH), INK = !/plain|look-d/.test(HASH) && (!STILL || /ink|sand/.test(HASH)), INKSTILL = STILL && INK;
 document.documentElement.classList.add('look-' + 'abcd'[LOOK]); if (INK) document.documentElement.classList.add('ink');
@@ -400,7 +515,7 @@ function formInk(q, ox, oy){
   chars.forEach(i => { i.style.opacity = '0'; i.style.filter = ''; });
   const relOx = orb.x - ox, relOy = orb.y - oy;
   q.cc.forEach(([cx, cy], k) => {
-    const pts = glyphPts(ch[k]), n = Math.min(pts.length, 52);
+    const pts = glyphPts(ch[k]), n = Math.min(pts.length, q.gn || 52);
     for (let j = 0; j < n; j++){
       const p = pts[Math.floor(irand()*pts.length)], tx = cx + p[0], ty = cy + p[1];
       const a = irand()*6.283, r = 50 + irand()*120;
@@ -420,7 +535,7 @@ function scatterInk(q){
   q.st = 'scatter'; q.tt = 0; q.el.classList.remove('w', 'done');
   const ch = [...q.txt];
   (q.cc || []).forEach(([cx, cy], k) => {
-    const pts = glyphPts(ch[k]), n = Math.min(pts.length, 38);
+    const pts = glyphPts(ch[k]), n = Math.min(pts.length, q.gn ? Math.round(q.gn*.75) : 38);
     for (let j = 0; j < n; j++){
       const p = pts[Math.floor(irand()*pts.length)];
       grains.push({q, m: 1, x: cx + p[0], y: cy + p[1], vx: (irand() - .5)*26, vy: -4 - irand()*16,
@@ -477,6 +592,8 @@ cv.addEventListener('pointerdown', e => {
   if (pts.size === 1){
     primary = e.pointerId; touched = true;
     Object.assign(finger, {down:true, x:e.clientX, y:e.clientY, vx:0, vy:0, lastT:e.timeStamp});
+    tapStart = {t: e.timeStamp, x: e.clientX, y: e.clientY, near: Math.hypot(e.clientX - orb.x, e.clientY - orb.y) < orb.R + 40};
+    if (mod && mod.h.down) mod.h.down(e.clientX, e.clientY);
     if (sayEl.dataset.intro){ sayEl.style.opacity = 0; delete sayEl.dataset.intro; }
   } else if (pts.size === 2){
     if (finger.down) fingerUp(true);
@@ -496,7 +613,13 @@ cv.addEventListener('pointermove', e => {
 function end(e){
   if (!pts.has(e.pointerId)) return;
   pts.delete(e.pointerId);
+  let tapped = false;
+  if (e.pointerId === primary){
+    if (mod){ if (mod.h.up) mod.h.up(e.clientX, e.clientY); }
+    else tapped = tapStart && tapStart.near && e.timeStamp - tapStart.t < 300 && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) < 14 && state !== 'fil' && !DEMO;
+  }
   if (e.pointerId === primary && finger.down) fingerUp(false);
+  if (tapped && !mod && !skyOpen) startMod('unsaid');   // a light tap on the light: say how you are, without words
   if (pts.size < 2){ two = null; if (!gotOri){ tiltT.x = 0; tiltT.y = 0; } }
   if (pts.size === 0) primary = null;
 }
@@ -553,6 +676,7 @@ function spawnDrops(t){
     orb.mass = Math.max(.5, orb.mass - (r*r)/(R0*R0)*.55);
   }
   flicks.push(t); flicks = flicks.filter(x => t - x < 5);
+  snd.flick();
   if (flicks.length >= 3 && t - lastFlickSay > 40){ say('甩吧，我接得住。'); lastFlickSay = t; }
 }
 function nearestNodes(){
@@ -568,8 +692,10 @@ function startFils(){
 function retractAll(){ fils.forEach(f => f.dying = true); sel = -1; }
 function arrive(n){
   flash = {x: n.sx, y: n.sy, a: 1}; n.vis = 1; n.pulse = 1; orb.pop = 1;
-  retractAll(); state = 'free'; hint(n.msg, 3800);
+  retractAll(); state = 'free'; snd.star(nodes.indexOf(n) + 2);
   try { navigator.vibrate && navigator.vibrate([10, 40, 14]); } catch(_){}
+  if (DEMO){ hint(n.msg, 3800); return; }
+  setTimeout(() => openNode(n), 650);   // a module star opens its module; a memory opens 被听见; an old mood asks how you are now
 }
 function enter(f){
   state = 'enter'; fils.forEach(o => { if (o !== f) o.dying = true; });
@@ -582,6 +708,668 @@ function curve(sx, sy, ex, ey, bend, ph, t){
   const off = bend*len*.22 + Math.sin(t*1.3 + ph)*8;
   return [sx, sy, (sx+ex)/2 + px*off, (sy+ey)/2 + py*off, ex, ey, px, py];
 }
+
+/* ---------- modules (v17): what the light does with you ---------- */
+const MODS = {
+  breathe: {name: '呼吸', color: '#5CC6BA'}, vent: {name: '释放', color: '#F08A5D'}, talk: {name: '被听见', color: '#A898F0'},
+  lonely: {name: '有人陪', color: '#6E9BF5'}, low: {name: '一件小事', color: '#9AA6C4'}, night: {name: '睡前放下', color: '#8C86D8'},
+  glad: {name: '收藏美好', color: '#F3C969'}, unsaid: {name: '说不出口', color: '#BFD0EA'}
+};
+const NAME2MOD = {'呼吸': 'breathe', '释放': 'vent', '被听见': 'talk', '有人陪': 'lonely', '一件小事': 'low', '睡前放下': 'night'};
+const EMO_GROUPS = [['vent', '想发泄', ['烦躁', '愤怒', '不爽', '被冒犯', '嫉妒']], ['breathe', '心悬着', ['紧张', '焦虑', '担心', '恐慌', '不安', '压力大']],
+  ['talk', '心里难受', ['委屈', '失望', '心碎', '遗憾', '思念', '羞愧', '内疚', '自我怀疑']], ['lonely', '一个人', ['孤单', '被忽略', '格格不入', '空虚']],
+  ['low', '没力气', ['心累', '麻木', '无力', '倦怠']], ['glad', '好的感受', ['开心', '感激', '期待', '平静', '骄傲']], ['night', '夜里', ['睡不着']]];
+const modOf = e => (EMO_GROUPS.find(g => g[2].includes(e)) || ['talk'])[0];
+const hexRGB = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16)/255, ((n >> 8) & 255)/255, (n & 255)/255]; };
+const rgba = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pick = a => a[Math.floor(irand()*a.length)];
+const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--){ const j = Math.floor(irand()*(i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const clip = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); };
+const buzz = p => { if (DEMO) return; try { navigator.vibrate && navigator.vibrate(p); } catch(_){} };
+function detect(t){
+  const rules = [[/想死|自杀|不想活|活不下去|结束生命|轻生|伤害自己/, 'crisis'], [/睡不着|失眠|睡前|放下今天/, '睡不着'], [/气死|生气|愤怒|火大|受够|讨厌|批评/, '愤怒'],
+    [/烦/, '烦躁'], [/压力|做不完|截止|来不及|考试|汇报/, '压力大'], [/焦虑|紧张|慌|担心|不安/, '焦虑'], [/委屈|冤枉|不公平|吵架/, '委屈'],
+    [/失望/, '失望'], [/分手|心碎|想哭|难过|伤心/, '心碎'], [/想念|思念|想家/, '思念'], [/孤单|寂寞|一个人|没人懂|没人/, '孤单'], [/空虚|没意思/, '空虚'],
+    [/累|疲惫|没力气|不想动|提不起/, '心累'], [/开心|高兴|好事|顺利|不错|很棒/, '开心'], [/感谢|感激|谢谢/, '感激']];
+  const hit = rules.find(x => x[0].test(t)); return hit ? hit[1] : null;
+}
+const FEEL = {'愤怒': '被这样对待，生气很正常', '烦躁': '烦的时候，什么都不顺', '压力大': '事情堆在一起，心会悬着', '焦虑': '心悬着的感觉，很累人',
+  '委屈': '换作是谁，都会觉得委屈', '失望': '期待落空，是会难过的', '心碎': '难过就难过吧，我在', '思念': '想念一个人，心会空一块',
+  '孤单': '一个人扛着，很辛苦吧', '空虚': '空落落的，也是一种累', '心累': '累了，就先什么都不做', '睡不着': '睡不着的夜，特别长',
+  '开心': '多说一点给我听', '感激': '能被这样对待，真好'};
+
+let openedOnce = false, mod = null, skyOpen = false, breathAmt = 0, orbS = 1, dim = 0, sleep = 0, tintA = 0, tintC = [1, .62, .3], usedUnsaid = false, saidTap = false, riser = null, tapStart = null;
+const ctl = {pin: null, scale: 1, dim: 0, sleep: 0, tint: null, heat: 0};
+const wordsEl = $('#words'), words = [], fxCv = $('#fx'), fctx = fxCv.getContext('2d');
+const choicesEl = $('#choices'), fieldEl = $('#field'), fieldIn = $('#fieldIn'), fieldBtn = $('#fieldBtn'), arcEl = $('#arc'), panelEl = $('#panel'), anonEl = $('#anon');
+const GRAIN_C = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+  const r = g.createRadialGradient(8, 8, 0, 8, 8, 8); r.addColorStop(0, 'rgba(246,248,255,1)'); r.addColorStop(.3, 'rgba(200,214,255,.75)'); r.addColorStop(1, 'rgba(150,170,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 16, 16); return c; })();
+function later(fn, ms){ const m = mod; if (!m) return; m.timers.push(setTimeout(() => { if (mod === m) fn(); }, ms)); }
+
+/* ---- sound: generated in the page, soft, and it can be turned off ---- */
+const snd = (() => {
+  let ac = null, master, padG, verbIn, noiseBuf, on = true; const last = {};
+  try { on = localStorage.getItem('qideng-sound') !== '0'; } catch(_){}
+  if (STILL) on = false;
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+  function init(){
+    if (ac || !on) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ac = new AC(); } catch(_){ return; }
+    master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination); master.gain.setTargetAtTime(.7, ac.currentTime, 1.5);
+    const d = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
+    d.delayTime.value = .29; fb.gain.value = .42; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = .55;
+    verbIn = ac.createGain(); verbIn.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master);
+    padG = ac.createGain(); padG.gain.value = 0; const pf = ac.createBiquadFilter(); pf.type = 'lowpass'; pf.frequency.value = 620; pf.Q.value = .3;
+    padG.connect(pf); pf.connect(master);
+    [[55, 'sine', .32], [110, 'sine', .5], [164.81, 'sine', .3], [220.6, 'triangle', .09], [329.2, 'sine', .05]].forEach(([f, type, g]) => {
+      const o = ac.createOscillator(), gg = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+      o.type = type; o.frequency.value = f; gg.gain.value = g; l.frequency.value = .04 + Math.random()*.07; lg.gain.value = g*.5;
+      l.connect(lg); lg.connect(gg.gain); o.connect(gg); gg.connect(padG); o.start(); l.start(); });
+    padG.gain.setTargetAtTime(.1, ac.currentTime, 3);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random()*2 - 1;
+  }
+  const ok = (k, gap) => { if (!ac || !on || ac.state !== 'running') return false; const n = ac.currentTime; if (last[k] && n - last[k] < gap) return false; last[k] = n; return true; };
+  function tone(f, v, dec, at = 0){
+    const t = ac.currentTime + at, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain();
+    o.frequency.value = f; o2.frequency.value = f*2.001; g2.gain.value = .18;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dec);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master); g.connect(verbIn); o.start(t); o2.start(t); o.stop(t + dec + .1); o2.stop(t + dec + .1);
+  }
+  function noise(dur, type, freq, shape, at = 0){
+    const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = .8;
+    g.gain.setValueAtTime(0, t); shape(g.gain, t); s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .1);
+  }
+  return {
+    get on(){ return on; },
+    wake(){ if (!on) return; init(); if (ac && ac.state === 'suspended') ac.resume(); },
+    toggle(){ on = !on; try { localStorage.setItem('qideng-sound', on ? '1' : '0'); } catch(_){}
+      if (on){ init(); if (ac){ ac.resume(); master.gain.setTargetAtTime(.7, ac.currentTime, .4); } } else if (ac) master.gain.setTargetAtTime(0, ac.currentTime, .15); },
+    star(i){ if (ok('star', .16)) tone(PENTA[((i % 8) + 8) % 8], .05, 2.6); },
+    flick(){ if (ok('flick', .35)) tone(PENTA[Math.floor(Math.random()*5)]/2, .035, 1.6); },
+    shimmer(){ if (!ok('shim', .5)) return; for (let k = 0; k < 4; k++) tone(PENTA[3 + Math.floor(Math.random()*5)]*2, .011, 1.4, k*.09 + Math.random()*.05); },
+    tap(){ if (ok('tap', .08)) tone(PENTA[4], .022, .9); },
+    pluck(){ if (ok('pluck', .1)) tone(PENTA[Math.floor(Math.random()*3)]/2, .026, .9); },
+    bright(){ if (ok('bright', .5)) [0, 2, 4, 7].forEach((k, j) => tone(PENTA[k], .04, 2.4, j*.07)); },
+    rise(){ if (ok('rise', .5)) [0, 1, 2, 4].forEach((k, j) => tone(PENTA[k + 3], .03, 2.2, j*.12)); },
+    crumble(v = 1){ if (!ok('crum', .3)) return;
+      for (let k = 0; k < 26; k++){ const a = .05*v*Math.random(); noise(.04, 'highpass', 3500 + Math.random()*3000, (g, t) => { g.linearRampToValueAtTime(a, t + .004); g.exponentialRampToValueAtTime(.0001, t + .035); }, k*.05 + Math.random()*.04); } },
+    breath(i, d){ if (!ok('breath', .2)) return;
+      noise(d, 'bandpass', i === 2 ? 420 : 640, (g, t) => { if (i === 0){ g.linearRampToValueAtTime(.05, t + d*.8); g.linearRampToValueAtTime(.015, t + d); }
+        else if (i === 1){ g.linearRampToValueAtTime(.012, t + .2); g.linearRampToValueAtTime(.0001, t + d); }
+        else { g.linearRampToValueAtTime(.045, t + .5); g.linearRampToValueAtTime(.0001, t + d); } }); },
+    listen(){ if (ok('listen', .3)){ tone(PENTA[0], .03, 1.2); tone(PENTA[2], .025, 1.2, .12); } },
+    sleep(s){ if (ac && padG) padG.gain.setTargetAtTime(s ? .045 : .1, ac.currentTime, 2); }
+  };
+})();
+['pointerdown', 'touchend', 'click'].forEach(ev => document.addEventListener(ev, () => snd.wake(), {capture: true, passive: true}));
+
+/* ---- words: Xiaoqi's gold lines, and the person's own cool white ones ---- */
+function splitLine(txt, max){
+  const pieces = [], out = [];
+  for (const p of txt.match(/[^，。？！；：、…]+[，。？！；：、…]*/g) || [txt]){   // a phrase too long for one line is cut into even halves, not a long line and a stray word
+    const a = [...p], n = Math.ceil(a.length/max), z = Math.ceil(a.length/n);
+    for (let k = 0; k < a.length; k += z) pieces.push(a.slice(k, k + z).join(''));
+  }
+  for (const p of pieces){
+    const lastL = out[out.length - 1];
+    if (lastL && [...lastL].length + [...p].length <= max && !/[。？！…]$/.test(lastL)) out[out.length - 1] = lastL + p; else out.push(p);
+  }
+  return out;
+}
+function makeLine(txt, cx, cy, cool){
+  const el = document.createElement('div'); if (cool) el.className = 'cool';
+  for (const c of txt){ const i = document.createElement('i'); i.textContent = c; el.appendChild(i); }
+  wordsEl.appendChild(el);
+  const w = el.offsetWidth, x = clamp(cx - w/2, 12, Math.max(12, W - w - 12));
+  el.style.left = x.toFixed(1) + 'px'; el.style.top = (cy - 11).toFixed(1) + 'px';
+  const q = {el, txt, cool, st: 'new', tt: 0, ox: x, oy: cy - 11, chars: [...el.children]};
+  words.push(q); return q;
+}
+function charCentres(q){ const er = q.el.getBoundingClientRect(); return q.chars.map(i => { const r = i.getBoundingClientRect(); return [r.left + r.width/2 - er.left, r.top + r.height/2 - er.top]; }); }
+function speak(txt, o = {}){
+  if (!o.keep) hush();
+  const ls = splitLine(txt, o.max || 11).map(s => s.replace(/[，。、；：]$/, '')), lh = 38, y0 = (o.y ?? H*.24) - (ls.length - 1)*lh/2;
+  let end = 0;
+  ls.forEach((s, k) => { const q = makeLine(s, o.x ?? W/2, y0 + k*lh, false); q.gn = 30;
+    formInk(q, q.ox, q.oy); q.tt = -k*.5; end = Math.max(end, k*.5 + ([...s].length - 1)*CH_STEP + CH_IN*1.6); });
+  wordsEl.setAttribute('aria-label', txt); snd.shimmer();
+  return end*1000;   // ms until the words have gathered
+}
+function hush(){ for (const q of words) if (q.st === 'form' || q.st === 'shown') scatterInk(q); }
+function showUser(txt, yBottom){
+  let ls = splitLine(String(txt).replace(/\s+/g, ' ').trim(), 13);
+  if (ls.length > 4){ ls = ls.slice(0, 4); ls[3] = [...ls[3]].slice(0, 12).join('') + '…'; }
+  const lh = 34, y0 = yBottom - (ls.length - 1)*lh;
+  return ls.map((s, k) => { const q = makeLine(s, W/2, y0 + k*lh, true); q.st = 'user'; q.tt = -k*.08; q.el.style.opacity = '1'; q.cc = charCentres(q); return q; });
+}
+function absorbInk(q, delay = 0){   // the words crumble, and the sand is drawn into the light
+  q.st = 'absorb'; q.tt = -delay; const ch = [...q.txt];
+  (q.cc || []).forEach(([cx, cy], k) => { const pts = glyphPts(ch[k]), n = Math.min(pts.length, 26);
+    for (let j = 0; j < n; j++){ const p = pts[Math.floor(irand()*pts.length)], x = q.ox + cx + p[0], y = q.oy + cy + p[1];
+      grains.push({q, m: 2, sx: x, sy: y, t0: delay + k*.06 + irand()*.35, dur: .75 + irand()*.7, age: 0, bend: (irand() - .5)*1.2, s: .6 + irand()*.8, b: .6 + irand()*.4, ph: irand()*6.28}); } });
+}
+function riseInk(q, delay = 0){    // good things float up as warm sand
+  q.st = 'absorb'; q.tt = -delay; const ch = [...q.txt];
+  (q.cc || []).forEach(([cx, cy], k) => { const pts = glyphPts(ch[k]), n = Math.min(pts.length, 26);
+    for (let j = 0; j < n; j++){ const p = pts[Math.floor(irand()*pts.length)];
+      grains.push({q, m: 1, up: 1, w: 1, x: cx + p[0], y: cy + p[1], vx: (irand() - .5)*16, vy: -6 - irand()*14, t0: k*.06 + irand()*.3, dur: 1.8 + irand()*1.2, s: .6 + irand()*.8, b: .55 + irand()*.45, ph: irand()*6.28}); } });
+}
+function updateWords(dt){
+  for (let i = words.length - 1; i >= 0; i--){
+    const q = words[i], ch = q.chars, n = ch.length; q.tt += dt;
+    if (q.st === 'form'){
+      ch.forEach((c, k) => { const a = sstep(k*CH_STEP + CH_IN*.7, k*CH_STEP + CH_IN*1.25, q.tt); c.style.opacity = a.toFixed(3); c.style.filter = a < 1 ? `blur(${((1 - a)*2.5).toFixed(2)}px)` : ''; });
+      if (q.tt > (n - 1)*CH_STEP + CH_IN*1.6) q.st = 'shown';
+    } else if (q.st === 'user'){
+      if (q.tt < 1.4) ch.forEach((c, k) => { const a = sstep(k*.025, k*.025 + .45, q.tt); c.style.opacity = a.toFixed(3); c.style.filter = a < 1 ? `blur(${((1 - a)*3).toFixed(2)}px)` : ''; });
+    } else if (q.st === 'scatter' || q.st === 'absorb'){
+      const sc = q.st === 'scatter';
+      ch.forEach((c, k) => { const a = 1 - sstep(k*.06, k*.06 + (sc ? .45 : .32), q.tt); c.style.opacity = a.toFixed(3); if (!sc) c.style.filter = a < 1 ? `blur(${((1 - a)*2).toFixed(2)}px)` : ''; });
+      if (q.tt > n*.06 + .6 && !grains.some(g => g.q === q)){ q.el.remove(); words.splice(i, 1); }
+    }
+  }
+}
+
+/* ---- capsules, the text field, panels ---- */
+function choices(list, y, plain){
+  choicesEl.innerHTML = '';
+  list.forEach(([label, fn], k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cap' + (k === 0 && !plain ? ' p' : ''); b.textContent = label;
+    b.onclick = () => { if (!choicesEl.classList.contains('on')) return; clearChoices(); snd.tap(); fn(); }; choicesEl.appendChild(b); });
+  choicesEl.style.top = Math.round(y ?? H*.66) + 'px'; choicesEl.classList.add('on');
+}
+const clearChoices = () => choicesEl.classList.remove('on');
+function grow(){ fieldIn.style.height = 'auto'; fieldIn.style.height = Math.min(Math.max(fieldIn.scrollHeight, 40), 120) + 'px'; }
+function field(ph, btn, onSend){
+  fieldIn.value = ''; fieldIn.placeholder = ph; fieldBtn.textContent = btn; fieldEl._send = onSend; fieldEl.classList.add('on'); document.documentElement.classList.add('typing'); grow();
+  if (!matchMedia('(pointer: coarse)').matches && !DEMO) setTimeout(() => fieldEl.classList.contains('on') && fieldIn.focus({preventScroll: true}), 450);
+}
+function closeField(){ fieldEl.classList.remove('on'); document.documentElement.classList.remove('typing'); fieldIn.blur(); }
+function submitField(){ const v = fieldIn.value.trim(); if (!v || !fieldEl.classList.contains('on')) return; fieldIn.value = ''; grow(); closeField(); snd.tap(); fieldEl._send && fieldEl._send(v); }
+fieldIn.addEventListener('input', grow);
+fieldIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); submitField(); } });
+fieldEl.addEventListener('submit', e => { e.preventDefault(); submitField(); });
+if (window.visualViewport){ const vv = visualViewport, onVV = () => document.documentElement.style.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop).toFixed(0) + 'px');
+  vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV); }
+function panel(html){ panelEl.innerHTML = html; panelEl.classList.add('on'); return panelEl; }
+const closePanel = () => panelEl.classList.remove('on');
+function openHelp(crisis){
+  $('#sheetT').textContent = crisis ? '你不需要一个人扛着' : '现在就需要有人帮忙';
+  $('#sheetLead').textContent = crisis ? '谢谢你说出来。现在就和真人聊一聊，好吗？他们一直都在。小栖是 AI，替代不了他们。' : '小栖是 AI，不能代替专业的帮助。如果你正处在危险里，或者想伤害自己，请马上联系真人。';
+  sheet.classList.add('open'); $('#close').focus();
+}
+$('#help').onclick = () => openHelp(false);
+
+/* ---- entering and leaving a module ---- */
+function startMod(key, ctx = {}){
+  if (mod) exitMod();
+  if (state !== 'free'){ retractAll(); state = 'free'; ent = null; holdT = 0; }
+  mod = {key, h: M[key], t: 0, timers: [], ctx};
+  document.documentElement.classList.add('in-mod');
+  Object.assign(ctl, {pin: {x: .5, y: .5}, scale: 1, dim: .82, sleep: 0, heat: 0, tint: hexRGB(MODS[key].color)});
+  if (INK && (secrets[0].st === 'form' || secrets[0].st === 'shown')) scatterInk(secrets[0]);
+  hintEl.style.opacity = 0; clearTimeout(sayTimer); sayEl.style.opacity = 0;
+  mod.h.enter(ctx);
+}
+function exitMod(){
+  if (!mod) return;
+  const m = mod; m.timers.forEach(clearTimeout); mod = null;
+  if (m.h.exit) m.h.exit(m);
+  hush(); for (const q of words) if (q.st === 'user') absorbInk(q);
+  clearChoices(); closeField(); closePanel(); arcEl.classList.remove('on'); anonEl.innerHTML = '';
+  Object.assign(ctl, {pin: null, scale: 1, dim: 0, sleep: 0, heat: 0, tint: null}); breathAmt = 0;
+  document.documentElement.classList.remove('in-mod', 'asleep');
+  clearTimeout(sayTimer); sayEl.style.opacity = 0; hintEl.style.opacity = 0;
+  rest.x = orb.x; rest.y = orb.y; idleT = 0; inkCool = Math.max(inkCool, 4);
+}
+function finishMod(note, emo){   // a finished moment becomes a star in the sky
+  const m = mod; if (!m) return;
+  addStar(m.key, emo || m.ctx.emo, note);
+  riser = {x: orb.x, y: orb.y, t: 0, c: MODS[m.key].color}; snd.rise(); buzz([6, 50, 6]);
+  later(() => { exitMod(); say('这一刻，收进了你的星空', 3200); $('#skyBtn').classList.add('new'); }, 1900);
+}
+$('#back').onclick = () => { snd.tap(); exitMod(); };
+const MEM = {'上周的面试': '我记得，那天你有点紧张', '妈妈的电话': '我记得，那通电话之后你很安静', '楼下那只猫': '我记得，你说它又来窗台了'};
+const ESTAR = {'委屈': '委屈', '松了口气': '平静', '有点累': '心累'};
+function openNode(n){
+  if (mod || skyOpen) return;
+  if (n.kind === 'm') startMod(NAME2MOD[n.name]);
+  else if (n.kind === 'r') startMod('talk', {memory: n.name});
+  else startMod('unsaid', {feel: n.name});
+}
+
+const M = {};
+/* 呼吸: the light itself is the guide. In for 4, hold 2, out 6, three times. */
+M.breathe = {
+  enter(ctx){
+    ctl.pin = {x: .5, y: .5}; ctl.dim = .9;
+    const ms = speak(ctx.emo ? '先不想别的，跟着光呼吸' : '跟着光，慢慢呼吸', {y: H*.22});
+    later(() => { hush(); M.breathe.run(0); }, ms + 900);
+  },
+  run(c){
+    const SEQ = [['吸气', 4, 1.55], ['停一下', 2, 1.55], ['慢慢呼气', 6, 1]];
+    mod.cyc = c; let i = 0;
+    const step = () => {
+      if (i === 3){ i = 0; mod.cyc = ++c; if (c >= 3) return M.breathe.check(); }
+      const [l, d, s] = SEQ[i];
+      mod.ph = {i, l, d, t0: mod.t, from: ctl.scale, to: s}; mod.shown = '';
+      clearTimeout(sayTimer); sayEl.style.opacity = 1;
+      buzz(i === 1 ? 6 : 12); snd.breath(i, d);
+      i++; later(step, d*1000);
+    };
+    step();
+  },
+  frame(){
+    const p = mod.ph; if (!p) return;
+    const u = clamp((mod.t - p.t0)/p.d, 0, 1), e = (1 - Math.cos(u*Math.PI))/2;
+    ctl.scale = p.from + (p.to - p.from)*e; breathAmt = clamp((ctl.scale - 1)/.55, 0, 1);
+    const txt = `${p.l}　${Math.max(1, Math.ceil(p.d - (mod.t - p.t0) - .05))}　·　第 ${mod.cyc + 1} 轮`;
+    if (txt !== mod.shown){ mod.shown = txt; sayEl.textContent = txt; }
+  },
+  check(){
+    mod.ph = null; ctl.scale = 1; breathAmt = 0; sayEl.style.opacity = 0;
+    const ms = speak('三轮了。好一些了吗？', {y: H*.22});
+    later(() => choices([['好一些了', () => { const ms = speak('嗯。你做得很好', {y: H*.22}); later(() => finishMod('跟着光呼吸了三轮'), ms + 500); }],
+      ['还是有点乱', () => { const ms = speak('没关系。要不要说说？', {y: H*.22});
+        later(() => choices([['说说看', () => startMod('talk', {emo: mod.ctx.emo})], ['再来一轮', () => { hush(); M.breathe.run(2); }]], H*.7), ms*.7); }]], H*.7), ms*.7);
+  },
+  exit(){ breathAmt = 0; }
+};
+/* 释放: write it, watch it crumble, the light takes it */
+M.vent = {
+  enter(ctx){
+    ctl.pin = {x: .5, y: .4}; ctl.dim = .84; mod.n = 0;
+    const ms = speak(ctx.emo ? '那就让它出来吧。写下来，交给我' : '想骂、想抱怨，都写下来交给我', {y: H*.18});
+    later(() => M.vent.ask(ctx.text), ms*.6);
+  },
+  ask(pre){ mod.asking = true; field('写下让你烦的事，写什么都可以', '交给光', v => M.vent.burn(v)); if (pre){ fieldIn.value = pre; grow(); } },
+  burn(v){
+    mod.asking = false; closeField(); hush(); mod.n++; if (!mod.first) mod.first = v;
+    const qs = showUser(v, H*.7);
+    later(() => { qs.forEach((q, k) => absorbInk(q, k*.22)); mod.absorbT = mod.t; ctl.heat = .8; snd.crumble(); }, 1400);
+    later(() => { ctl.heat = 0; const ms = speak(mod.n > 1 ? '这些也不在这里了' : '它已经不在这里了', {y: H*.18});
+      later(() => choices([['好了', () => finishMod(clip(mod.first, 14))], ['还有', () => { hush(); M.vent.ask(); }]], H*.66), ms + 300); }, 1400 + 2800);
+  }
+};
+/* 睡前放下: hand the worries over one by one, three good things, then goodnight */
+M.night = {
+  enter(){
+    ctl.pin = {x: .5, y: .42}; ctl.dim = .93; mod.n = 0;
+    const ms = speak('睡前，把放不下的事一件件交给我', {y: H*.18});
+    later(() => M.night.ask(), ms*.6);
+  },
+  ask(){ mod.asking = true; field(mod.n ? '还有一件？' : '一件放不下的事', '放进光里', v => M.night.put(v)); choices([[mod.n ? '没有了' : '今天没什么放不下', () => M.night.done()]], H*.6); },
+  put(v){
+    mod.asking = false; closeField(); clearChoices(); mod.n++;   // the invitation stays while the worries go in
+    const qs = showUser(v, H*.7);
+    later(() => { qs.forEach((q, k) => absorbInk(q, k*.2)); mod.absorbT = mod.t; snd.crumble(.6); }, 1000);
+    later(() => { ctl.scale = Math.min(1.3, 1 + mod.n*.06); say(mod.n === 1 ? '收好了。还有吗？' : '这件也收好了', 2600); M.night.ask(); }, 1000 + 2300);
+  },
+  done(){
+    closeField(); clearChoices(); mod.asking = false;
+    const ms = speak(mod.n ? '都在我这儿了。今晚不用再想它们' : '那就好。今天辛苦了', {y: H*.18});
+    later(() => choices([['说三件好事', () => M.night.good(0)], ['直接睡吧', () => M.night.sleep()]], H*.64), ms + 200);
+  },
+  good(k){
+    if (k === 3) return M.night.sleep();
+    if (k === 0) speak('今天有什么小小的好事吗？', {y: H*.18});
+    field(['第一件，再小都算', '第二件', '最后一件'][k], '记下', v => {
+      clearChoices(); const qs = showUser(v, H*.7);
+      later(() => { qs.forEach((q, j) => riseInk(q, j*.2)); snd.shimmer(); }, 900);
+      later(() => { say(['收下了', '这个也很好', '三件都收下了'][k], 2200); M.night.good(k + 1); }, 900 + 1800);
+    });
+    choices([['先这样吧', () => { closeField(); M.night.sleep(); }]], H*.6);
+  },
+  sleep(){
+    closeField(); clearChoices();
+    const ms = speak('晚安。我在这儿守着你', {y: H*.2});
+    later(() => { hush(); ctl.sleep = 1; ctl.scale = .62; ctl.dim = 1; ctl.pin = {x: .5, y: .56}; mod.asleep = true; document.documentElement.classList.add('asleep'); snd.sleep(true); }, ms + 1600);
+    later(() => hint('轻点屏幕，就能醒来', 4200), ms + 3400);
+  },
+  frame(){ if (mod.asleep) ctl.scale = .62 + .05*Math.sin(mod.t*.8); },
+  down(){
+    if (!mod.asleep) return;
+    mod.asleep = false; ctl.sleep = 0; ctl.scale = 1; ctl.dim = .8; document.documentElement.classList.remove('asleep'); snd.sleep(false);
+    finishMod(mod.n ? `睡前放下了 ${mod.n} 件事` : '睡前道了晚安');
+  },
+  exit(){ snd.sleep(false); }
+};
+/* 被听见 (scripted demo): type, or hold the light and speak; the words go into the light, an answer gathers in gold */
+const VOICE = ['今天被领导当众批评了，真的很气', '最近压力好大，事情怎么都做不完', '跟朋友吵架了，有点委屈', '感觉没人懂我，有点孤单', '好累，什么都不想做', '今天面试很顺利，好开心'];
+let voiceI = 0;
+M.talk = {
+  enter(ctx){
+    ctl.pin = {x: .5, y: .5}; ctl.dim = .84; mod.turn = 0; mod.emo = ctx.emo || null;
+    if (ctx.text){ M.talk.hear(ctx.text); return; }
+    const first = ctx.memory ? `想说说「${ctx.memory}」吗？${MEM[ctx.memory] || ''}` : ctx.emo ? `听起来，你现在有点${ctx.emo}。我在，慢慢说` : '我在。想从哪里说起都可以';
+    const ms = speak(first, {y: H*.22, max: 12});
+    later(() => { M.talk.ask(); hint('也可以按住光，直接说', 4200); }, ms*.6);
+  },
+  ask(){ mod.asking = true; field('说说看……', '说给光', v => M.talk.hear(v)); },
+  hear(v){
+    mod.asking = false; closeField(); clearChoices(); hush(); if (!mod.first) mod.first = v;
+    const qs = showUser(v, H*.74);
+    later(() => { qs.forEach((q, k) => absorbInk(q, k*.2)); ctl.heat = .9; snd.crumble(.4); }, 1100);
+    const e = detect(v);
+    if (e === 'crisis') return later(() => M.talk.crisis(), 2700);
+    if (e && !mod.emo) mod.emo = e;
+    later(() => { ctl.heat = 0; const ms = speak(M.talk.reply(e), {y: H*.22, max: 12}); mod.turn++;
+      later(() => mod.turn >= 3 ? M.talk.offer() : M.talk.ask(), ms*.6 + 300); }, 1100 + 2000);
+  },
+  reply(e){
+    const t = mod.turn;
+    if (t === 0) return e === '开心' || e === '感激' ? `真好。${FEEL[e]}` : e ? `听起来，你有点${e}。${FEEL[e] || '能多说一点吗？'}` : '嗯，我在听。能多说一点吗？';
+    if (t === 1) return mod.emo === '开心' ? '那一刻，你心里是什么感觉？' : pick(['所以这件事，一直压在你心上', '换作是谁，都会不好受的']) + '。那时候，最难受的是哪一部分？';
+    return '你愿意说出来，已经很不容易了';
+  },
+  offer(){
+    const ms = speak('要不要和我一起，做一件让心松一点的事？', {y: H*.22, max: 12});
+    later(() => choices([['跟光呼吸', () => startMod('breathe', {emo: mod.emo})], ['写下来放掉', () => startMod('vent', {emo: mod.emo})],
+      ['再说说', () => { mod.turn = 1; hush(); M.talk.ask(); }], ['就到这儿', () => finishMod(clip(mod.first, 14), mod.emo)]], H*.66), ms*.7);
+  },
+  crisis(){
+    ctl.heat = 0; mod.crisis = true;
+    const ms = speak('谢谢你告诉我。你现在的安全，比什么都重要', {y: H*.22, max: 12});
+    later(() => openHelp(true), ms + 400);
+    later(() => choices([['我想再说说', () => M.talk.ask()], ['现在就找人', () => openHelp(true)]], H*.66), ms + 900);
+  },
+  down(x, y){
+    if (Math.hypot(x - orb.x, y - orb.y) > orb.R*1.6 + 30) return;
+    mod.listen = {t0: mod.t}; closeField(); clearChoices(); ctl.heat = 1; ctl.scale = 1.18; say('在听……说完松开就好', 1e5); buzz(10); snd.listen();
+  },
+  up(){
+    const l = mod.listen; if (!l) return; mod.listen = null; ctl.heat = 0; ctl.scale = 1; clearTimeout(sayTimer); sayEl.style.opacity = 0;
+    if (mod.t - l.t0 < .45){ M.talk.ask(); return; }
+    hint('演示版：语音先用一句示例代替', 2600);
+    M.talk.hear(VOICE[voiceI++ % VOICE.length]);
+  }
+};
+/* 有人陪: anonymous lights of people also awake; light one and it reaches you */
+const ANON = ['也睡不着', '刚下夜班', '在听雨', '明天要考试', '有点想家', '一个人在加班', '在等天亮', '刚哭过，好多了', '在阳台吹风', '刚哄睡孩子'];
+M.lonely = {
+  enter(){
+    ctl.pin = {x: .5, y: .78}; ctl.scale = .85; ctl.dim = .72; mod.taps = 0; mod.pulses = [];
+    const night = HOUR >= 22 || HOUR < 5;
+    mod.count = (night ? 900 : 2600) + Math.floor(irand()*1400);
+    mod.lights = Array.from({length: 26}, (_, k) => ({x: W*(.08 + irand()*.84), y: H*(.13 + irand()*.45), r: 1 + irand()*1.4, ph: irand()*6.28, born: .6 + k*.09 + irand()*.4, lit: 0}));
+    const ms = speak(night ? '此刻，也有人和你一样醒着' : '此刻，也有人在这里', {y: H*.64, max: 12});
+    later(() => say(`${night ? '此刻也醒着的人' : '此刻也在这里的人'}　${mod.count.toLocaleString('en-US')}`, 1e6), 600);
+    later(() => hint('轻点一盏光，跟 TA 打个招呼', 4600), ms + 200);
+  },
+  down(x, y){
+    let best = null, bd = 44;
+    for (const l of mod.lights){ const d = Math.hypot(l.x - x, l.y - y); if (d < bd && !l.lit && mod.t > l.born){ bd = d; best = l; } }
+    if (best) M.lonely.light(best);
+  },
+  light(l){
+    l.lit = mod.t; mod.taps++; buzz(8); snd.star(mod.taps + 2);
+    mod.pulses.push({a: l, t0: mod.t});
+    const msg = ANON[(mod.taps*3 + Math.floor(irand()*3)) % ANON.length];
+    later(() => { orb.pop = .7; snd.pluck(); anonTag(l, msg); }, 900);
+    if (mod.taps === 1) later(() => {   // someone lights you back
+      const o = mod.lights.find(m => !m.lit && mod.t > m.born); if (!o) return;
+      o.lit = mod.t; mod.pulses.push({a: o, t0: mod.t}); later(() => { orb.pop = .5; snd.pluck(); hint('有人也点亮了你', 2600); }, 900); }, 2800);
+    if (mod.taps === 3) later(() => { const ms = speak('你不是一个人', {y: H*.64});
+      later(() => choices([['嗯', () => finishMod(`和 ${mod.taps} 个醒着的人打了招呼`)]], H*.86), ms + 200); }, 2400);
+  }
+};
+function anonTag(l, msg){
+  const s = document.createElement('span'); s.textContent = msg; anonEl.appendChild(s);
+  s.style.transform = `translate(${l.x.toFixed(0)}px,${(l.y + 14).toFixed(0)}px) translateX(-50%)`;
+  requestAnimationFrame(() => s.style.opacity = 1);
+  setTimeout(() => { s.style.opacity = 0; setTimeout(() => s.remove(), 1000); }, 4200);
+}
+/* 一件小事: one tiny task, a quiet ring of time around the light */
+const TASKS = [['喝一口水', 30, '去喝一口水，慢慢咽下去'], ['伸个懒腰', 30, '站起来，手举高，伸个懒腰'], ['看看窗外', 30, '走到窗边，看一看外面'],
+  ['洗把脸', 60, '去洗把脸，水凉一点也好'], ['放回一样东西', 30, '把手边一样东西，放回原处'], ['慢慢呼吸三次', 30, '慢慢吸气，再慢慢吐出来，三次']];
+M.low = {
+  enter(){ ctl.pin = {x: .5, y: .46}; ctl.dim = .84; const ms = speak('累的时候，只做一件很小的事就好', {y: H*.2}); later(() => M.low.pick(), ms*.7); },
+  pick(){ mod.ring = null; choices(shuffle(TASKS).slice(0, 3).map(tk => [tk[0], () => M.low.go(tk)]), H*.7, true); },
+  go(tk){
+    mod.task = tk; const ms = speak(tk[2], {y: H*.2}); mod.ring = {t0: mod.t + ms/2000, d: tk[1], told: false};
+    later(() => choices([['做完了', () => M.low.done()], ['换一个', () => { hush(); M.low.pick(); }]], H*.7), ms*.6);
+  },
+  frame(){ const r = mod.ring; if (r && !r.told && mod.t - r.t0 > r.d){ r.told = true; hint('不急。做完了，点一下「做完了」', 4000); } },
+  done(){
+    mod.ring = null; orb.pop = 1; ctl.scale = 1.32; later(() => ctl.scale = 1, 700); snd.bright(); buzz([10, 40, 10]);
+    const ms = speak('做到了。这就够了', {y: H*.2}); later(() => finishMod(mod.task[0]), ms + 700);
+  }
+};
+/* 收藏美好 */
+M.glad = {
+  enter(ctx){
+    ctl.pin = {x: .5, y: .44}; ctl.dim = .7;
+    const ms = speak('真好。把这件好事收进星空吧', {y: H*.2});
+    later(() => field('记下这件好事', '收进星空', v => { const qs = showUser(v, H*.7);
+      later(() => { qs.forEach((q, k) => riseInk(q, k*.2)); snd.shimmer(); }, 900); later(() => finishMod(clip(v, 14), ctx.emo), 900 + 1400); }), ms*.6);
+  }
+};
+/* 说不出口: tap the light; four quiet ways to say how it is */
+const OPTS = [['雾玻璃', 'fog'], ['心里的天气', 'weather'], ['身体地图', 'body'], ['让光猜猜', 'guess']];
+M.unsaid = {
+  enter(ctx){
+    usedUnsaid = true; ctl.pin = {x: .5, y: .62}; ctl.dim = .78;
+    if (ctx.silent) return;
+    if (ctx.feel){ const ms = speak(`这是你之前的心情：${ctx.feel}。现在呢？`, {y: H*.24, max: 12});
+      later(() => choices([['还是这样', () => goEmo(ESTAR[ctx.feel] || ctx.feel)], ['不一样了', () => { hush(); M.unsaid.arc(); }]], H*.4), ms*.7); return; }
+    speak('说不出口，也没关系', {y: H*.22}); later(() => M.unsaid.arc(), 500);
+  },
+  arc(){
+    mod.arc = {t0: mod.t, pts: []}; arcEl.innerHTML = ''; arcEl.classList.remove('on');
+    const cx = W/2, cy = H*.62, r = Math.min(150, W*.38);
+    OPTS.forEach(([label, k], j) => {
+      const a = (-165 + j*50)*Math.PI/180, b = document.createElement('button');
+      b.type = 'button'; b.className = 'cap'; b.textContent = label; b.style.transitionDelay = (j*.08 + .15) + 's';
+      b.onclick = () => { if (!arcEl.classList.contains('on')) return; snd.tap(); M.unsaid.open(k); };
+      arcEl.appendChild(b);
+      const w = b.offsetWidth, x = clamp(cx + Math.cos(a)*r, w/2 + 10, W - w/2 - 10), y = cy + Math.sin(a)*r;
+      b.style.left = x.toFixed(0) + 'px'; b.style.top = y.toFixed(0) + 'px'; mod.arc.pts.push([x, y]);
+    });
+    requestAnimationFrame(() => requestAnimationFrame(() => mod && mod.arc && arcEl.classList.add('on')));
+    later(() => hint('轻点空白处，回到黑暗', 3000), 1200);
+  },
+  open(k){
+    arcEl.classList.remove('on'); if (mod.arc) mod.arc.closing = mod.t; hush(); hintEl.style.opacity = 0;
+    if (k === 'guess') return M.unsaid.guess(0);
+    ({fog: fogPanel, weather: weatherPanel, body: bodyPanel})[k]();
+  },
+  guess(i){
+    const night = HOUR >= 21 || HOUR < 4;
+    const G = night ? [['现在很晚了，是不是有点睡不着？', '睡不着'], ['是不是今天有点累？', '心累'], ['是不是有件事放不下？', '担心']]
+      : [['是不是今天有点累？', '心累'], ['是不是有什么事让你烦？', '烦躁'], ['是不是有点孤单？', '孤单']];
+    if (i >= G.length) return alts(true);
+    const ms = speak(G[i][0], {y: H*.24, max: 12});
+    later(() => choices([['对', () => goEmo(G[i][1])], ['不太对', () => { hush(); M.unsaid.guess(i + 1); }], ['我也说不清', () => unsure()]], H*.4), ms*.7);
+  },
+  down(){ if (mod.arc && arcEl.classList.contains('on')) exitMod(); }
+};
+function confirmEmo(e, prefix){
+  if (!mod || mod.key !== 'unsaid') startMod('unsaid', {silent: 1});
+  closePanel(); arcEl.classList.remove('on'); if (mod.arc && mod.arc.closing == null) mod.arc.closing = mod.t;
+  if (!e) return alts(true);
+  const ms = speak(`${prefix || ''}听起来，你是不是有点${e}？`, {y: H*.24, max: 13});
+  later(() => choices([['对', () => goEmo(e)], ['不太对', () => alts(false, e)]], H*.4), ms*.7);
+}
+function alts(unsure_, not){
+  const names = ['委屈', '焦虑', '烦躁', '孤单', '心累', '开心'].filter(n => n !== not).slice(0, 5);
+  const ms = speak(unsure_ ? '我还说不准。你现在更像哪一种？' : '没关系。那更像哪一种？', {y: H*.22, max: 12});
+  later(() => choices([...names.map(n => [n, () => goEmo(n)]), ['更多感受', () => morePanel()], ['我也说不清', () => unsure()]], H*.34, true), ms*.6);
+}
+function unsure(){ const ms = speak('说不清也没关系。我陪你待一会儿', {y: H*.24}); later(() => startMod('talk', {}), ms + 1200); }
+function goEmo(e){ const k = modOf(e); hush(); clearChoices(); closePanel(); say(`那我们试试「${MODS[k].name}」`, 2200); later(() => startMod(k, {emo: e}), 800); }
+function handleText(v){
+  const e = detect(v);
+  if (e === 'crisis'){ startMod('talk', {text: v}); return; }
+  const qs = showUser(v, H*.36);
+  later(() => qs.forEach((q, k) => absorbInk(q, k*.2)), 700);
+  later(() => confirmEmo(e, ''), 2600);
+}
+function fogPanel(){
+  const p = panel(`<button class="px" type="button" aria-label="关闭">×</button><h3>雾玻璃</h3><p>写在起雾的玻璃上。一停下来，字就会被雾慢慢盖住。</p>
+    <textarea class="fogt" rows="5" placeholder="想到什么，就写什么" aria-label="写在雾玻璃上"></textarea>
+    <div class="row"><button class="cap p" type="button" data-go>交给光</button></div>`);
+  const ta = p.querySelector('textarea'); let tm;
+  ta.addEventListener('input', () => { ta.classList.remove('fogged'); clearTimeout(tm); tm = setTimeout(() => ta.classList.add('fogged'), 1500); });
+  p.querySelector('.px').onclick = () => { closePanel(); M.unsaid.arc(); };
+  p.querySelector('[data-go]').onclick = () => { const v = ta.value.trim(); if (!v){ ta.focus(); return; } closePanel(); snd.tap(); handleText(v); };
+}
+const WX = [['晴', 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', '#F3C969'],
+  ['多云', 'M7 18h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z', '#C9C5DC'],
+  ['起雾', 'M3 8h18M5 12h14M3 16h18M7 20h10', '#BFD0EA'],
+  ['下雨', 'M7 14h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 14zM8 17l-1 3M12 17l-1 3M16 17l-1 3', '#6E9BF5'],
+  ['暴雨', 'M7 13h10a4 4 0 0 0 0-8a6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 13zM13 14l-3 4h4l-3 4', '#F08A5D']];
+const WPRE = {'晴': '心里是晴天……', '多云': '心里多云……', '起雾': '心里起雾了……', '下雨': '心里在下雨……', '暴雨': '心里下着暴雨……'};
+const wMap = (w, l) => ({'晴': l >= 4 ? '开心' : '平静', '多云': l >= 4 ? '无力' : '心累', '起雾': l >= 4 ? '焦虑' : '不安', '下雨': l >= 4 ? '心碎' : '失望', '暴雨': l >= 3 ? '愤怒' : '烦躁'})[w];
+function weatherPanel(){
+  const p = panel(`<button class="px" type="button" aria-label="关闭">×</button><h3>心里的天气</h3><p>现在心里，像哪一种天气？</p>
+    <div class="wx">${WX.map((w, i) => `<button type="button" data-i="${i}" aria-pressed="false"><svg viewBox="0 0 24 24" style="stroke:${w[2]}" aria-hidden="true"><path d="${w[1]}"/></svg>${w[0]}</button>`).join('')}</div>
+    <label class="lvl"><span>有一点</span><input type="range" min="1" max="5" value="3" aria-label="有多强烈"><span>很强烈</span></label>
+    <div class="row"><button class="cap p" type="button" data-go disabled>交给光</button></div>`);
+  let sel = -1; const go = p.querySelector('[data-go]'), bs = [...p.querySelectorAll('.wx button')];
+  bs.forEach(b => b.onclick = () => { sel = +b.dataset.i; bs.forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); }); go.disabled = false; snd.tap(); });
+  p.querySelector('.px').onclick = () => { closePanel(); M.unsaid.arc(); };
+  go.onclick = () => { if (sel < 0) return; const w = WX[sel][0], l = +p.querySelector('input').value; closePanel(); snd.tap(); confirmEmo(wMap(w, l), WPRE[w]); };
+}
+const SPOTS = [['头很胀', 120, 46, '心累'], ['喉咙像被堵住', 120, 80, '委屈'], ['肩膀很紧', 160, 100, '压力大'], ['胸口闷闷的', 120, 132, '焦虑'], ['胃在翻腾', 120, 180, '紧张'], ['手想握成拳头', 54, 206, '愤怒']];
+function bodyPanel(){
+  const p = panel(`<button class="px" type="button" aria-label="关闭">×</button><h3>身体地图</h3><p>身体哪里最不舒服？点一下那里。</p>
+    <div class="bodymap"><svg viewBox="0 0 240 300" aria-hidden="true"><circle cx="120" cy="46" r="22"/><path d="M106 74Q120 80 134 74L138 88Q170 92 178 114L192 196Q195 210 188 213L181 214L168 140L165 210L163 296L135 296L122 222L118 222L105 296L77 296L75 210L72 140L59 214L52 213Q45 210 48 196L62 114Q70 92 102 88Z"/></svg>
+    ${SPOTS.map((s, i) => `<button type="button" data-i="${i}" style="left:${s[1]}px;top:${s[2]}px" aria-label="${s[0]}"></button>`).join('')}</div>
+    <div class="bsel" aria-live="polite">&nbsp;</div>
+    <div class="row"><button class="cap" type="button" data-all>全身都没力气</button><button class="cap p" type="button" data-go disabled>交给光</button></div>`);
+  let sel = -1; const go = p.querySelector('[data-go]'), out = p.querySelector('.bsel'), bs = [...p.querySelectorAll('.bodymap button')];
+  bs.forEach(b => b.onclick = () => { sel = +b.dataset.i; bs.forEach(x => x.classList.toggle('sel', x === b)); out.textContent = SPOTS[sel][0]; go.disabled = false; snd.tap(); });
+  p.querySelector('.px').onclick = () => { closePanel(); M.unsaid.arc(); };
+  p.querySelector('[data-all]').onclick = () => { closePanel(); snd.tap(); confirmEmo('无力', '全身都没力气……'); };
+  go.onclick = () => { if (sel < 0) return; closePanel(); snd.tap(); confirmEmo(SPOTS[sel][3], SPOTS[sel][0] + '……'); };
+}
+function morePanel(){
+  const p = panel(`<button class="px" type="button" aria-label="关闭">×</button><h3>更多感受</h3><p>哪一个最接近现在的你？</p>
+    <div class="emos">${EMO_GROUPS.map(g => `<h4><i style="background:${MODS[g[0]].color}"></i>${g[1]}</h4><div>${g[2].map(e => `<button class="cap" type="button" data-e="${e}">${e}</button>`).join('')}</div>`).join('')}</div>`);
+  p.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { closePanel(); snd.tap(); goEmo(b.dataset.e); });
+  p.querySelector('.px').onclick = () => { closePanel(); alts(true); };
+}
+
+/* ---- 情绪星空: every finished moment is a star, coloured by what you did ---- */
+const SKY_KEY = 'qideng-sky-v1';
+const SAMPLE = [['vent', '愤怒', '又被临时改了需求'], ['breathe', '压力大', '汇报前一晚'], ['glad', '开心', '和朋友吃到很好吃的面'], ['talk', '委屈', '和妈妈吵了一架'],
+  ['lonely', '孤单', '周末一个人在家'], ['low', '心累', '一整天不想动'], ['glad', '感激', '收到一条温暖的消息'], ['vent', '烦躁', '地铁上被挤了一路'],
+  ['breathe', '紧张', '面试前睡不着'], ['talk', '思念', '想起以前的朋友'], ['night', '睡不着', '把三件烦恼交给了光'], ['glad', '平静', '阳光很好的下午']];
+function seedSky(){
+  const r = (s => () => (s = (s*16807) % 2147483647)/2147483647)(97), now = Date.now(), out = [];
+  SAMPLE.forEach((s, i) => { let x, y, k = 0; do { x = .1 + r()*.8; y = .22 + r()*.46; k++; } while (k < 60 && out.some(o => Math.hypot((o.x - x)*390, (o.y - y)*844) < 52));
+    out.push({mod: s[0], emo: s[1], note: s[2], ts: now - (SAMPLE.length - i)*864e5*1.6 - r()*36e5*6, x, y, sample: 1}); });
+  return out;
+}
+let sky;
+try { const a = STILL ? null : JSON.parse(localStorage.getItem(SKY_KEY) || 'null'); sky = Array.isArray(a) ? a : seedSky(); } catch(_){ sky = seedSky(); }
+const saveSky = () => { if (!STILL) try { localStorage.setItem(SKY_KEY, JSON.stringify(sky)); } catch(_){} };
+function addStar(key, emo, note){
+  let x, y, k = 0; do { x = .1 + irand()*.8; y = .22 + irand()*.46; k++; } while (k < 60 && sky.some(s => Math.hypot((s.x - x)*W, (s.y - y)*H) < 46));
+  const s = {mod: key, emo: emo || MODS[key].name, note: note || '', ts: Date.now(), x, y, isNew: 1}; sky.push(s); saveSky(); return s;
+}
+const skyEl = $('#sky'), skyCv = $('#skyCv'), skx = skyCv.getContext('2d'), skyCard = $('#skyCard');
+const bgStars = Array.from({length: 90}, () => [Math.random(), Math.random(), .3 + Math.random()*.9, Math.random()*6.28]);
+let skySel = null, skyT = 0;
+function openSky(){
+  if (mod) exitMod();
+  skyOpen = true; skyT = 0; skyEl.classList.add('open'); $('#skyBtn').classList.remove('new');
+  const d = new Date(); $('#skySub').textContent = `${d.getMonth() + 1} 月　·　${sky.length} 颗星`;
+  $('#legend').innerHTML = Object.entries(MODS).filter(([k]) => k !== 'unsaid').map(([, v]) => `<span><i style="background:${v.color}"></i>${v.name}</span>`).join('');
+  showStar(sky.filter(s => s.isNew).pop() || null);
+  setTimeout(() => $('#skyClose').focus({preventScroll: true}), 50);
+}
+function closeSky(){ skyOpen = false; skyEl.classList.remove('open'); sky.forEach(s => delete s.isNew); saveSky(); skyCard.classList.remove('on'); }
+function showStar(s){
+  skySel = s; if (!s){ skyCard.classList.remove('on'); return; }
+  const d = new Date(s.ts), m = MODS[s.mod] || MODS.talk, p2 = n => String(n).padStart(2, '0');
+  skyCard.innerHTML = `<div class="d">${d.getMonth() + 1} 月 ${d.getDate()} 日　${p2(d.getHours())}:${p2(d.getMinutes())}</div>
+    <div class="e"><i style="background:${m.color};box-shadow:0 0 10px ${m.color}"></i>${esc(s.emo)}<span class="s">${m.name}${s.sample ? '　示例' : ''}</span></div>${s.note ? `<div class="n">${esc(s.note)}</div>` : ''}`;
+  skyCard.classList.add('on');
+}
+skyCv.addEventListener('pointerdown', e => { let best = null, bd = 36;
+  for (const s of sky){ const d = Math.hypot(s.x*W - e.clientX, s.y*H - e.clientY); if (d < bd){ bd = d; best = s; } }
+  showStar(best); if (best) snd.star(sky.indexOf(best)); });
+$('#skyBtn').onclick = () => { snd.tap(); openSky(); };
+$('#skyClose').onclick = () => { snd.tap(); closeSky(); };
+function sgl(x, y, r, c, a){ const g = skx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); skx.fillStyle = g; skx.fillRect(x - r, y - r, 2*r, 2*r); }
+function drawSky(dt){
+  skyT += dt; const dp = Math.min(devicePixelRatio || 1, 2);
+  if (skyCv.width !== Math.round(W*dp)){ skyCv.width = Math.round(W*dp); skyCv.height = Math.round(H*dp); }
+  skx.setTransform(dp, 0, 0, dp, 0, 0); skx.clearRect(0, 0, W, H); skx.globalCompositeOperation = 'lighter';
+  for (const [x, y, k, ph] of bgStars){ skx.fillStyle = `rgba(220,226,255,${(.05 + .07*k*(.6 + .4*Math.sin(skyT*.8 + ph))).toFixed(3)})`; skx.fillRect(x*W, y*H, k, k); }
+  skx.strokeStyle = 'rgba(220,226,255,.045)'; skx.lineWidth = 1; skx.beginPath();
+  sky.forEach((s, i) => i ? skx.lineTo(s.x*W, s.y*H) : skx.moveTo(s.x*W, s.y*H)); skx.stroke();
+  sky.forEach((s, i) => {
+    const c = (MODS[s.mod] || MODS.talk).color, x = s.x*W, y = s.y*H, a = sstep(i*.05, i*.05 + .8, skyT);
+    const tw = .78 + .22*Math.sin(skyT*1.4 + i*1.7), age = (Date.now() - s.ts)/864e5, sz = (s.isNew ? 6.5 : 4.8 - Math.min(age, 20)*.07)*tw;
+    sgl(x, y, sz*6, c, .26*a); sgl(x, y, sz*1.7, c, .9*a); sgl(x, y, sz*.55, '#ffffff', .95*a);
+    if (s.isNew){ const p = (skyT*.6) % 1; skx.strokeStyle = rgba(c, ((1 - p)*.6*a).toFixed(3)); skx.beginPath(); skx.arc(x, y, 8 + p*26, 0, 6.283); skx.stroke(); }
+    if (s === skySel){ skx.strokeStyle = 'rgba(255,255,255,.45)'; skx.beginPath(); skx.arc(x, y, 15, 0, 6.283); skx.stroke(); }
+  });
+}
+
+/* ---- effects layer: lights of other people, the ring of time, threads, listening ripples, the rising star ---- */
+function glow(x, y, r, c, a){ const g = fctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(.25, `rgba(${c},${a*.35})`); g.addColorStop(1, `rgba(${c},0)`); fctx.fillStyle = g; fctx.fillRect(x - r, y - r, r*2, r*2); }
+function drawFx(dt){
+  const dp = Math.min(devicePixelRatio || 1, 2);
+  if (fxCv.width !== Math.round(W*dp)){ fxCv.width = Math.round(W*dp); fxCv.height = Math.round(H*dp); }
+  const on = riser || (mod && (mod.key === 'lonely' || mod.ring || mod.arc || mod.listen));
+  if (!on && !fxCv.dataset.dirty) return;
+  fctx.setTransform(dp, 0, 0, dp, 0, 0); fctx.clearRect(0, 0, W, H); fxCv.dataset.dirty = on ? 1 : '';
+  fctx.globalCompositeOperation = 'lighter'; fctx.lineCap = 'round';
+  if (mod && mod.key === 'lonely'){
+    for (const l of mod.lights){ const a = sstep(l.born, l.born + 1.2, mod.t); if (a <= 0) continue;
+      const tw = .6 + .4*Math.sin(T*1.3 + l.ph), lit = l.lit ? sstep(l.lit, l.lit + .6, mod.t) : 0, r = (l.r*3 + lit*4)*(1 + .15*tw);
+      glow(l.x, l.y, r*4, lit > .5 ? '255,214,160' : '150,180,255', a*(.3 + .3*tw + lit*.35)); glow(l.x, l.y, r, '240,244,255', a*(.5 + .4*tw)); }
+    for (const p of mod.pulses){ const u = (mod.t - p.t0)/.9, fade = u < 1 ? 1 : Math.max(0, 1 - (u - 1)/3); if (fade <= 0) continue;
+      const L = p.a, ex = orb.x, ey = orb.y;
+      fctx.strokeStyle = `rgba(255,214,160,${(.2*fade*Math.min(1, u*2)).toFixed(3)})`; fctx.lineWidth = 1;
+      fctx.beginPath(); fctx.moveTo(L.x, L.y); fctx.lineTo(L.x + (ex - L.x)*Math.min(u, 1), L.y + (ey - L.y)*Math.min(u, 1)); fctx.stroke();
+      if (u < 1){ const e = u*u*(3 - 2*u); glow(L.x + (ex - L.x)*e, L.y + (ey - L.y)*e, 14, '255,226,180', .9); } }
+  }
+  if (mod && mod.ring){ const r = mod.ring, p = clamp((mod.t - r.t0)/r.d, 0, 1), rad = orb.R*1.9 + 8, a0 = -Math.PI/2, a1 = a0 + p*6.283;
+    fctx.lineWidth = 1.2; fctx.strokeStyle = 'rgba(220,228,255,.12)'; fctx.beginPath(); fctx.arc(orb.x, orb.y, rad, 0, 6.283); fctx.stroke();
+    if (p > 0){ fctx.lineWidth = 2; fctx.strokeStyle = 'rgba(255,214,160,.7)'; fctx.beginPath(); fctx.arc(orb.x, orb.y, rad, a0, a1); fctx.stroke(); }
+    glow(orb.x + Math.cos(a1)*rad, orb.y + Math.sin(a1)*rad, 12, '255,220,170', .85); }
+  if (mod && mod.arc){ const A = mod.arc, g = A.closing != null ? 1 - sstep(0, .5, mod.t - A.closing) : sstep(0, .8, mod.t - A.t0);
+    if (g <= 0 && A.closing != null) mod.arc = null;
+    else A.pts.forEach(([x, y], j) => { const k = clamp(g*1.25 - j*.08, 0, 1); if (k <= 0) return;
+      const sx = orb.x, sy = orb.y, mx = (sx + x)/2 + (y - sy)*.14, my = (sy + y)/2 - (x - sx)*.14, P = u => { const v = 1 - u; return [v*v*sx + 2*v*u*mx + u*u*x, v*v*sy + 2*v*u*my + u*u*y]; };
+      fctx.strokeStyle = `rgba(220,230,255,${(.3*k).toFixed(3)})`; fctx.lineWidth = 1; fctx.beginPath(); fctx.moveTo(sx, sy);
+      for (let s = 1; s <= 18; s++){ const [px, py] = P(s/18*k); fctx.lineTo(px, py); } fctx.stroke();
+      const [px, py] = P(((T*.45 + j*.27) % 1)*k); glow(px, py, 7, '230,236,255', .55*k); }); }
+  if (mod && mod.listen){ for (let k = 0; k < 3; k++){ const ph = (mod.t*.7 + k/3) % 1;
+    fctx.strokeStyle = `rgba(200,214,255,${((1 - ph)*.35).toFixed(3)})`; fctx.lineWidth = 1.2; fctx.beginPath(); fctx.arc(orb.x, orb.y, orb.R*(1.15 + ph*1.8), 0, 6.283); fctx.stroke(); } }
+  if (riser){ riser.t += dt; const u = riser.t/1.9;
+    if (u >= 1) riser = null;
+    else { const c = hexRGB(riser.c).map(v => Math.round(v*255)).join(','), pos = s => [riser.x + Math.sin(s*3.2)*34*s, riser.y - (riser.y + 40)*s*s];
+      for (let k = 6; k >= 0; k--){ const s = Math.max(0, u - k*.025), [x, y] = pos(s); glow(x, y, 8 + (6 - k)*2, c, (1 - k/7)*.5); }
+      const [x, y] = pos(u); glow(x, y, 30, c, .55); glow(x, y, 6, '255,255,255', .9); } }
+}
+if (SCENE) touched = true;
+const SCENES = {
+  breathe: [() => T > .8 && (startMod('breathe'), 1), () => mod && mod.ph && mod.ph.i === 1 && mod.t - mod.ph.t0 > .7 && (sceneFreeze = true)],
+  vent: [() => T > .8 && (startMod('vent'), 1), () => mod.asking && (M.vent.burn('又被临时改了需求，明明昨天才定好的，真的很烦'), 1), () => mod.absorbT != null && mod.t - mod.absorbT > .4 && (sceneFreeze = true)],
+  talk: [() => T > .8 && (startMod('talk', {memory: '上周的面试'}), 1), () => mod.asking && (M.talk.hear('面试的时候脑子一片空白，好紧张'), 1),
+    () => mod.turn === 1 && mod.asking && words.every(q => q.st === 'shown') && (sceneFreeze = true)],
+  lonely: [() => T > .8 && (startMod('lonely'), 1), () => mod.t > 3.2 && (M.lonely.light(nearL(W*.28, H*.3)), 1), () => mod.t > 4.5 && (M.lonely.light(nearL(W*.74, H*.2)), 1), () => mod.t > 5.1 && (sceneFreeze = true)],
+  task: [() => T > .8 && (startMod('low'), 1), () => choicesEl.classList.contains('on') && (clearChoices(), M.low.go(TASKS[2]), 1),
+    () => mod.ring && choicesEl.classList.contains('on') && words.every(q => q.st === 'shown') && (mod.ring.t0 = mod.t - 11, 1), () => (sceneFreeze = true)],
+  night: [() => T > .8 && (startMod('night'), 1), () => mod.asking && (M.night.put('明天的汇报还没准备好'), 1), () => mod.absorbT != null && mod.t - mod.absorbT > .3 && (sceneFreeze = true)],
+  unsaid: [() => T > .8 && (startMod('unsaid'), 1), () => mod.t > 2.2 && (sceneFreeze = true)],
+  confirm: [() => T > .8 && (startMod('unsaid', {silent: 1}), confirmEmo('心碎', WPRE['下雨']), 1), () => choicesEl.classList.contains('on') && words.every(q => q.st === 'shown') && (sceneFreeze = true)],
+  weather: [() => T > .8 && (startMod('unsaid', {silent: 1}), weatherPanel(), panelEl.querySelectorAll('.wx button')[3].click(), panelEl.querySelector('input').value = 4, 1), () => T > 2.2 && (sceneFreeze = true)],
+  sky: [() => T > .6 && (addStar('breathe', '焦虑', '跟着光呼吸了三轮'), openSky(), 1), () => skyT > 2.6 && (sceneFreeze = true)]
+};
+const nearL = (x, y) => mod.lights.filter(l => !l.lit).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+let sceneK = 0;
+function sceneTick(){ const S = SCENES[SCENE];
+  if (sceneFreeze){ if (mod && mod.timers.length){ mod.timers.forEach(clearTimeout); mod.timers = []; } return; }   // a still: nothing moves on after the freeze
+  if (!S || sceneK >= S.length) return; if (S[sceneK]()) sceneK++; }
 
 /* ---------- uniforms scratch ---------- */
 const U_DROPS = new Float32Array(56), U_FIL = new Float32Array(80), U_FILA = new Float32Array(5), U_FILP = new Float32Array(5), U_NODES = new Float32Array(56);
@@ -604,7 +1392,7 @@ function alongPath(P, u){
 function frame(now){
   requestAnimationFrame(frame);
   const wasFrozen = frozen;
-  frozen = STILL && (INKSTILL ? (inkFreeze || T > 14) : T > (demoPath ? demoPath.dur + 2.6 : 4));   // effect image: time stops; redraw only after a resize
+  frozen = STILL && (SCENE ? sceneFreeze : INKSTILL ? (inkFreeze || T > 14) : T > (demoPath ? demoPath.dur + 2.6 : 4));   // effect image: time stops; redraw only after a resize
   if (frozen && wasFrozen && !needDraw) return;
   needDraw = false;
   const dt = frozen ? 0 : Math.min((now - last)/1000, 1/30); last = now; T += dt;
@@ -612,7 +1400,7 @@ function frame(now){
   if (++frames > 90){ if (dt > .026) slowFrames++; else slowFrames = Math.max(0, slowFrames-1);
     if (slowFrames > 40 && rs > .5){ rs -= .1; slowFrames = 0; resize(); } }
 
-  if (DEMO && !DARK){
+  if (DEMO && !DARK && !SCENE){
     const px = finger.x, py = finger.y;
     finger.down = true; touched = true;
     if (STILL){
@@ -630,22 +1418,28 @@ function frame(now){
   const fs = Math.hypot(finger.vx, finger.vy);
   tilt.x += (tiltT.x - tilt.x)*(1 - Math.exp(-7*dt)); tilt.y += (tiltT.y - tilt.y)*(1 - Math.exp(-7*dt));
   cam.x = tilt.x*70 + (orb.x - W/2)*.06; cam.y = tilt.y*70 + (orb.y - H*.52)*.06;
+  if (SCENE) sceneTick();
+  if (OPEN && T > 1.4 && !mod && !skyOpen && !openedOnce){ openedOnce = true; if (OPEN === 'sky') openSky(); else if (M[OPEN]) startMod(OPEN); }
+  if (mod){ mod.t += dt; if (mod.h.frame) mod.h.frame(dt); }
+  orbS += (ctl.scale - orbS)*(1 - Math.exp(-5*dt)); dim += (ctl.dim - dim)*(1 - Math.exp(-2.2*dt)); sleep += (ctl.sleep - sleep)*(1 - Math.exp(-1.1*dt));
+  if (ctl.tint) tintC = ctl.tint; tintA += ((ctl.tint ? .2 : 0) - tintA)*(1 - Math.exp(-2*dt));
 
   // nodes in screen space
   const birth = Math.min(t/1.6, 1), bs = 1 + 2.2*Math.pow(birth-1, 3) + 1.2*Math.pow(birth-1, 2);
-  const R = R0*Math.max(bs, 0)*Math.sqrt(orb.mass)*(1 + .045*Math.sin(t*1.142))*(1 + orb.heat*.14)*(1 + orb.pop*.12);
+  const R = R0*Math.max(bs, 0)*Math.sqrt(orb.mass)*(1 + .045*Math.sin(t*1.142))*(1 + orb.heat*.14)*(1 + orb.pop*.12)*orbS;
   orb.R = R;
   for (const n of nodes){ n.sx = n.fx*W + cam.x*(n.k-1); n.sy = n.fy*H + cam.y*(n.k-1); }
 
   // state machine
   if (finger.down){ idleT = 0; playT += dt; } else idleT += dt;
-  if (state === 'free' && finger.down && !DEMO){
+  if (state === 'free' && finger.down && !DEMO && !mod){
     if (fs > 2300) spawnDrops(t);
     const close = Math.hypot(finger.x-orb.x, finger.y-orb.y) < 76;
     if (fs < 45 && close){ holdT += dt; if (holdT > .2){ state = 'hold'; cands = nearestNodes(); } } else holdT = 0;
     if (fs > 25 && fs < 260) slowT += dt; else slowT = Math.max(0, slowT - dt*2);
     if (slowT > 5 && !saidSlow){ say('慢慢画。我在看着。'); saidSlow = true; }
   }
+  if (state === 'hold' && mod){ state = 'free'; holdT = 0; }
   if (state === 'hold'){
     holdT += dt;
     if (fs > 120){ state = 'free'; holdT = 0; }
@@ -662,9 +1456,10 @@ function frame(now){
     if (sel >= 0){ const n = nodes[sel]; if (Math.hypot(orb.x - n.sx, orb.y - n.sy) < Math.max(28, R*.9)) arrive(n); }
     else if (vl > 110){ retractAll(); state = 'free'; holdT = 0; }
   }
-  if (!finger.down && !saidHold && !foundHold && playT > 10){ say('试试按住我，别动。', 4600); saidHold = true; }
-  if (idleT > 20 && t - lastIdleSay > 60 && state === 'free'){ say('我在这儿。'); lastIdleSay = t; }
-  if (t > 1.9 && !touched && !sayEl.dataset.done){ sayEl.dataset.done = 1; sayEl.dataset.intro = 1; say('手指到哪儿，我就跟到哪儿。', 6000); }
+  if (!mod && !finger.down && saidHold && !saidTap && !usedUnsaid && playT > 22){ say('轻点我一下，告诉我你现在怎么样。', 5200); saidTap = true; }
+  if (!mod && !finger.down && !saidHold && !foundHold && playT > 10){ say('试试按住我，别动。', 4600); saidHold = true; }
+  if (!mod && !skyOpen && idleT > 20 && t - lastIdleSay > 60 && state === 'free'){ say('我在这儿。'); lastIdleSay = t; }
+  if (t > 1.9 && !touched && !mod && !skyOpen && !OPEN && !sayEl.dataset.done){ sayEl.dataset.done = 1; sayEl.dataset.intro = 1; say('手指到哪儿，我就跟到哪儿。', 6000); }
 
   // orb motion
   orb.px = orb.x; orb.py = orb.y;
@@ -682,7 +1477,8 @@ function frame(now){
     }
   } else {
     let tx, ty;
-    if (state === 'hold'){ tx = finger.x; ty = finger.y; }
+    if (mod && ctl.pin){ tx = ctl.pin.x*W; ty = ctl.pin.y*H; }   // pins are fractions of the screen
+    else if (state === 'hold'){ tx = finger.x; ty = finger.y; }
     else if (state === 'fil'){
       // the light slides along the chosen thread under the finger; with no thread chosen it leans toward the finger
       if (sel >= 0){ const n = nodes[sel], ax = n.sx - rest.x, ay = n.sy - rest.y, L2 = ax*ax + ay*ay + 1e-3;
@@ -698,18 +1494,18 @@ function frame(now){
       ty = rest.y + (Math.cos(t*.27) + Math.sin(t*.13 + .4)*.6)*11*wa;
       if (t < 4 && !touched){ const a = clamp((t - 1.6)/2.4, 0, 1); tx += Math.sin(a*Math.PI*2)*40*Math.sin(a*Math.PI); ty += (Math.cos(a*Math.PI*2) - 1)*-14*Math.sin(a*Math.PI); }
     }
-    if (!finger.down){ tx += tilt.x*46; ty += tilt.y*46; }
-    const w = finger.down ? 10.5 : 5.4, z = .58;
+    if (!finger.down || (mod && ctl.pin)){ tx += tilt.x*46; ty += tilt.y*46; }
+    const w = mod && ctl.pin ? 4.6 : finger.down ? 10.5 : 5.4, z = .58;
     orb.vx += (w*w*(tx - orb.x) - 2*z*w*orb.vx)*dt; orb.vy += (w*w*(ty - orb.y) - 2*z*w*orb.vy)*dt;
     orb.x += orb.vx*dt; orb.y += orb.vy*dt;
   }
-  orb.heat += ((state === 'hold' || state === 'fil' ? 1 : 0) - orb.heat)*(1 - Math.exp(-4*dt));
+  orb.heat += (Math.max(state === 'hold' || state === 'fil' ? 1 : 0, mod ? ctl.heat : 0) - orb.heat)*(1 - Math.exp(-4*dt));
   orb.pop *= Math.exp(-3*dt);
   flash.a = Math.max(0, flash.a - dt/.9);
 
   // spikes
   SAt.fill(0);
-  if (finger.down && state !== 'enter'){
+  if (finger.down && state !== 'enter' && !(mod && ctl.pin)){
     const dx = finger.x - orb.x, dy = finger.y - orb.y, d = Math.hypot(dx, dy);
     SAt[0] = sstep(R*1.15, R*2.8, d)*(1 - sstep(240, 440, d))*.95; SD[0] = Math.atan2(-dy, dx);
   }
@@ -751,8 +1547,8 @@ function frame(now){
     const tw = .5 + .5*Math.sin(t*(.6 + n.k*.5) + n.ph);
     n.lit += (sstep(.52, .86, light) - n.lit)*(1 - Math.exp(-4*dt));   // only stars close to the light wake up
     if (n.lit > .55) n.seen = 1;
-    if (n.lit > .5 && !n.on){ n.on = 1; n.pulse = Math.max(n.pulse, .55); } else if (n.lit < .2) n.on = 0;   // a small spark as the light reaches it
-    n.b = ((.006 + .008*tw)*n.k + n.lit*(2.1 + .4*tw) + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
+    if (n.lit > .5 && !n.on){ n.on = 1; n.pulse = Math.max(n.pulse, .55); if (touched && !mod) snd.star(i); } else if (n.lit < .2) n.on = 0;   // a small spark as the light reaches it
+    n.b = ((.006 + .008*tw)*n.k + n.lit*(2.1 + .4*tw) + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth*(1 - .9*dim);
     n.size = (1.1 + n.k*.9)*(1 + n.lit*1.6 + n.att*.4 + n.vis*.25 + n.pulse*.8);
     U_NODES.set([n.sx, H - n.sy, n.size, n.b], i*4);
     U_NODEF[i] = FOCUS ? Math.max(n.lit, n.att, n.vis*.6) : 1;
@@ -760,7 +1556,7 @@ function frame(now){
     n.lab += (want - n.lab)*(1 - Math.exp(-(want > n.lab ? 2.6 : 1.5)*dt));
     if (n.lab > .002 || n.el.style.opacity !== '0'){
       const L = Math.min(n.lab, 1);
-      n.el.style.opacity = L < .02 ? '0' : sstep(.12, 1, L).toFixed(3);
+      n.el.style.opacity = L < .02 ? '0' : (sstep(.12, 1, L)*Math.max(0, 1 - dim*1.6)).toFixed(3);
       n.el.style.filter = `blur(${((1 - L)*3).toFixed(2)}px)`;
       n.el.style.transform = `translate(${(n.sx).toFixed(1)}px,${(n.sy + 14 + n.size*1.6 + (1 - L)*4).toFixed(1)}px) translateX(-50%) scale(${(1 + .34*sstep(.15, 1, n.lab)).toFixed(3)})`;
     }
@@ -795,7 +1591,7 @@ function frame(now){
     if (d.y < -60) d.y += H + 120; else if (d.y > H + 60) d.y -= H + 120;
     sx = d.x + cam.x*(d.k - 1); sy = d.y + cam.y*(d.k - 1);
     const dz = (d.k - 1)*240, L2 = (R*REACH*6.4)**2, L = L2/((sx - orb.x)**2 + (sy - orb.y)**2 + dz*dz + L2);
-    const b = (.008 + .9*L)*(d.k > 1.3 ? .14 : 1)*(.65 + .35*Math.sin(t*1.3 + d.ph))*birth;
+    const b = (.008 + .9*L)*(d.k > 1.3 ? .14 : 1)*(.65 + .35*Math.sin(t*1.3 + d.ph))*birth*(1 - .5*dim)*(1 + breathAmt*1.3);
     dustData[i*4] = sx; dustData[i*4+1] = H - sy; dustData[i*4+2] = d.s; dustData[i*4+3] = b;
   }
 
@@ -805,7 +1601,7 @@ function frame(now){
     stillT = state !== 'enter' && Math.hypot(orb.vx, orb.vy) < 45 ? stillT + dt : 0;
     if ((trailT += dt) > .25){ trailT = 0; orbTrail.push([orb.x, orb.y]); if (orbTrail.length > 16) orbTrail.shift(); }   // the light has stopped, finger on the screen or not
     inkCool -= dt; q.tt += dt;
-    if (q.st === 'hidden' && inkCool <= 0 && (!INKSTILL || stillT > INK_REST)){   // moving or resting: an answer gathers in the dark
+    if (q.st === 'hidden' && inkCool <= 0 && !mod && !skyOpen && (!INKSTILL || stillT > INK_REST)){   // moving or resting: an answer gathers in the dark
       if (placeInk(q)) formInk(q, q.fx*W + cam.x*-.25, q.fy*H + cam.y*-.25);   // the light is resting: an answer gathers in the dark
       else inkCool = 1;
     }
@@ -813,7 +1609,7 @@ function frame(now){
       const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25;
       q.ox = x; q.oy = y; q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
       const d = Math.hypot(x + 11 - orb.x, clamp(orb.y, y, y + q.h) - orb.y);
-      if ((q.st === 'form' || q.st === 'shown') && !INKSTILL && (d < RR*3.2 || (q.st === 'shown' && q.tt > INK_STAY))) scatterInk(q);   // shy of the light; or simply time to go
+      if ((q.st === 'form' || q.st === 'shown') && !INKSTILL && (mod || d < RR*3.2 || (q.st === 'shown' && q.tt > INK_STAY))) scatterInk(q);   // shy of the light; or simply time to go
       const chars = inkChars(q), n = chars.length;
       if (q.st === 'form'){
         chars.forEach((i, k) => { const a = sstep(k*CH_STEP + CH_IN*.7, k*CH_STEP + CH_IN*1.25, q.tt);
@@ -825,14 +1621,16 @@ function frame(now){
       }
     }
     if (INKSTILL && !inkFreeze && ((/sand/.test(HASH) && q.st === 'form' && q.tt > 1.15) || (q.st === 'shown' && q.tt > .4))) inkFreeze = true;
-    // draw the sand
+  }
+  updateWords(dt);
+  {   // draw the sand: hidden lines, Xiaoqi's words, and the person's words going into the light
     const dp = Math.min(devicePixelRatio || 1, 2);
     if (sandCv.width !== Math.round(W*dp)){ sandCv.width = Math.round(W*dp); sandCv.height = Math.round(H*dp); }
     if (grains.length || sandCv.dataset.dirty){
       sctx.setTransform(dp, 0, 0, dp, 0, 0); sctx.clearRect(0, 0, W, H); sctx.globalCompositeOperation = 'lighter';
       sandCv.dataset.dirty = grains.length ? 1 : '';
       for (let i = grains.length - 1; i >= 0; i--){
-        const g = grains[i], q = g.q, ox = q.ox || 0, oy = q.oy || 0;
+        const g = grains[i], q = g.q, ox = g.m === 2 ? 0 : q.ox || 0, oy = g.m === 2 ? 0 : q.oy || 0;
         let gx, gy, al, sz;
         if (g.m === 0){
           if (q.st !== 'form' && q.st !== 'shown'){ grains.splice(i, 1); continue; }
@@ -844,19 +1642,32 @@ function frame(now){
           al = sstep(0, .15, u)*(1 - sstep(1.05, 1.6, u));
           if (al <= 0 && u > 1.6){ grains.splice(i, 1); continue; }
           sz = (3.2 + 2.6*(1 - e))*g.s;
+        } else if (g.m === 2){
+          g.age += dt; const u = (g.age - g.t0)/g.dur;
+          if (u < 0) continue;
+          if (u >= 1){ grains.splice(i, 1); orb.pop = Math.min(1, orb.pop + .02); if (Math.random() < .12) snd.pluck(); continue; }
+          const e = u*u, v = 1 - e, ex = orb.x, ey = orb.y, kx = (g.sx + ex)/2 + (ey - g.sy)*g.bend*.5, ky = (g.sy + ey)/2 - (ex - g.sx)*g.bend*.5;
+          gx = v*v*g.sx + 2*v*e*kx + e*e*ex; gy = v*v*g.sy + 2*v*e*ky + e*e*ey;
+          al = sstep(0, .12, u)*(1 - sstep(.8, 1, u)); sz = 3.6*g.s*(1 - u*.55);
         } else {
           const u = (q.tt - g.t0)/g.dur;
           if (u > 1){ grains.splice(i, 1); continue; }
-          if (u > 0){ g.vy += 26*dt; g.vx += Math.sin(T*1.7 + g.ph + g.y*.03)*14*dt; g.x += g.vx*dt; g.y += g.vy*dt; }
+          if (u > 0){ g.vy += (g.up ? -20 : 26)*dt; g.vx += Math.sin(T*1.7 + g.ph + g.y*.03)*14*dt; g.x += g.vx*dt; g.y += g.vy*dt; }
           gx = g.x; gy = g.y; al = u < 0 ? 0 : Math.pow(1 - u, 1.4)*sstep(0, .08, u); sz = 3.4*g.s*(1 - u*.4);
         }
         const tw = .75 + .25*Math.sin(T*11 + g.ph*3);
-        sctx.globalAlpha = Math.min(1, al*g.b*tw);
-        sctx.drawImage(GRAIN, ox + gx - sz/2, oy + gy - sz/2, sz, sz);
+        const A = Math.min(1, al*g.b*tw), X = ox + gx - sz/2, Y = oy + gy - sz/2;
+        if (q.cool && !g.w){   // the person's own words are cool white sand; they warm as the light takes them
+          const wm = g.m === 2 ? clamp((g.age - g.t0)/g.dur*1.4, 0, 1) : 0;
+          if (wm < 1){ sctx.globalAlpha = A*(1 - wm); sctx.drawImage(GRAIN_C, X, Y, sz, sz); }
+          if (wm > 0){ sctx.globalAlpha = A*wm; sctx.drawImage(GRAIN, X, Y, sz, sz); }
+        } else { sctx.globalAlpha = A; sctx.drawImage(GRAIN, X, Y, sz, sz); }
       }
       sctx.globalAlpha = 1;
     }
   }
+  drawFx(dt);
+  if (skyOpen) drawSky(dt);
   if (LOOK === 3){
     const dp = Math.min(devicePixelRatio || 1, 2);
     if (lines.width !== Math.round(W*dp)){ lines.width = Math.round(W*dp); lines.height = Math.round(H*dp); }
@@ -902,7 +1713,8 @@ function frame(now){
   gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ink[0].t); gl.uniform1i(u.uInk, 0);
   gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uScale, cv.width/W); gl.uniform1f(u.uT, t);
-  gl.uniform1f(u.uFade, Math.min(t/1.2, 1)); gl.uniform1f(u.uR, R); gl.uniform1f(u.uHeat, orb.heat);
+  gl.uniform1f(u.uFade, Math.min(t/1.2, 1)*(1 - .62*sleep));
+  if (u.uTint) gl.uniform4f(u.uTint, tintC[0], tintC[1], tintC[2], tintA); gl.uniform1f(u.uR, R); gl.uniform1f(u.uHeat, orb.heat);
   gl.uniform2f(u.uC, orb.x, H - orb.y); gl.uniform2f(u.uVel, orb.vx, -orb.vy); gl.uniform2f(u.uTilt, tilt.x, tilt.y);
   if (u.uSA) gl.uniform1fv(u.uSA, SA); if (u.uSD) gl.uniform1fv(u.uSD, SD);
   if (u.uDrops) gl.uniform4fv(u.uDrops, U_DROPS);
@@ -919,6 +1731,10 @@ function frame(now){
   gl.drawArrays(gl.POINTS, 0, ND);
   gl.disable(gl.BLEND);
 }
+const sndBtn = $('#sndBtn'), sndUI = () => { sndBtn.classList.toggle('on', snd.on); sndBtn.setAttribute('aria-pressed', snd.on); sndBtn.textContent = snd.on ? '声音' : '静音'; };
+sndUI(); sndBtn.onclick = () => { snd.toggle(); sndUI(); };
+addEventListener('keydown', e => { if (e.key !== 'Escape') return;
+  if (sheet.classList.contains('open')) sheet.classList.remove('open'); else if (skyOpen) closeSky(); else if (panelEl.classList.contains('on')){ closePanel(); if (mod && mod.key === 'unsaid') M.unsaid.arc(); } else if (mod) exitMod(); });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); say('光暂时熄了，重新打开页面就好。', 1e9); });
 requestAnimationFrame(frame);
 })();
