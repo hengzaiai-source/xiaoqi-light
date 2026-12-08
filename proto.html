@@ -341,20 +341,23 @@ function pickInk(){
   if (!pool.length){ usedInk.clear(); pool = fresh(INK_ANY); }
   const t = pool[Math.floor(irand()*pool.length)]; usedInk.add(t); return t;
 }
-function placeInk(q, avoidOrb){
-  const h = q.txt.length*22*1.55 + 30;
-  for (let k = 0; k < 240; k++){
-    const loose = k >= 80, looser = k >= 160;   // narrow screens: ask for less room each round
-    const x = .1 + irand()*.8, y = .12 + irand()*Math.max(.05, .82 - (h + 60)/H - .12);
-    const cx = x*W, cy = y*H + h/2;
-    if (avoidOrb && Math.hypot(cx - orb.x, cy - orb.y) < orb.R*REACH*(looser ? 6 : 9)) continue;
-    if (avoidOrb && q.fx >= 0 && !looser && Math.hypot(x*W - q.fx*W, y*H - q.fy*H) < 120) continue;   // a real move, not a nudge
-    if (!avoidOrb && Math.hypot(cx - W/2, cy - H*.52) < Math.min(W*.42, 170)*(looser ? .65 : loose ? .8 : 1)) continue;   // not right beside the light at first: they are to be found
-    if (nodes.some(n => Math.abs(n.fx*W - cx) < (looser ? 30 : loose ? 48 : 72) && Math.abs(n.fy*H + 14 - cy) < h/2 + (looser ? 10 : 30))) continue;
-    if (secrets.some(o => o !== q && o.fx >= 0 && Math.abs(o.fx*W - cx) < (looser ? 60 : loose ? 90 : 130) && Math.abs(o.fy*H + o.h/2 - cy) < (o.h + h)/2 + 24)) continue;
-    q.fx = x; q.fy = y; q.h = h; return true;
+function placeInk(q){
+  const h = q.txt.length*22*1.55 + 30, RR = orb.R*REACH, cands = [];
+  for (let k = 0; k < 300; k++){
+    const loose = k >= 200;   // a crowded sky: then only keep clear of the stars themselves
+    const x = .08 + irand()*.84, y = .1 + irand()*Math.max(.05, .84 - (h + 60)/H - .1);
+    const cx = x*W + 11, top = y*H;
+    const dOrb = Math.hypot(cx - orb.x, clamp(orb.y, top, top + h) - orb.y);
+    if (dOrb < RR*7.5) continue;                                                     // only where the light is not
+    if (nodes.some(n => loose ? Math.abs(n.sx - cx) < 22 && n.sy > top - 30 && n.sy < top + h
+      : Math.abs(n.sx - cx) < n.name.length*8 + 20 && n.sy + 36 > top - 30 && n.sy - 8 < top + h)) continue;   // never over a star or its name
+    if (q.lx != null && Math.hypot(cx - q.lx, top - q.ly) < 120) continue;           // somewhere new each time
+    cands.push([dOrb, x, y]);
   }
-  return false;
+  if (!cands.length) return false;
+  cands.sort((a, b) => b[0] - a[0]);
+  const [, x, y] = cands[Math.floor(irand()*Math.min(5, cands.length))];            // one of the farthest dark spots
+  q.fx = x; q.fy = y; q.h = h; q.lx = x*W + 11; q.ly = y*H; return true;
 }
 // gold sand: each character of a hidden line is sampled into points; grains fly in and settle onto the strokes,
 // then the real character takes over under them. When the light has gone, the line crumbles back into falling sand.
@@ -375,7 +378,7 @@ function glyphPts(ch){
 const CH_STEP = .16, CH_IN = .95;   // seconds between characters; flight time of a character's sand
 function inkChars(q){ return [...q.el.querySelectorAll('i')]; }
 function formInk(q, ox, oy){
-  q.st = 'form'; q.tt = 0; q.dark = 0; q.el.style.opacity = '1'; q.el.classList.add('w');
+  q.st = 'form'; q.tt = 0; q.el.style.opacity = '1'; q.el.classList.add('w');
   const er = q.el.getBoundingClientRect(), chars = inkChars(q), ch = [...q.txt];
   q.cc = chars.map(i => { const r = i.getBoundingClientRect(); return [r.left + r.width/2 - er.left, r.top + 11 - er.top]; });
   chars.forEach(i => { i.style.opacity = '0'; i.style.filter = ''; });
@@ -386,7 +389,7 @@ function formInk(q, ox, oy){
       const p = pts[Math.floor(irand()*pts.length)], tx = cx + p[0], ty = cy + p[1];
       const a = irand()*6.283, r = 50 + irand()*120;
       let sx = tx + Math.cos(a)*r, sy = ty + Math.sin(a)*r*.8 + 24;
-      const f = irand()*.35; sx += (relOx - sx)*f; sy += (relOy - sy)*f;   // some of the sand drifts out of the light itself
+      if (irand() < .12){ const f = .5 + irand()*.4; sx += (relOx - sx)*f; sy += (relOy - sy)*f; }   // a few grains travel all the way from the light
       const bend = (irand() - .5)*120;
       grains.push({q, m: 0, tx, ty, sx, sy, kx: (sx + tx)/2 - (ty - sy)*bend/400, ky: (sy + ty)/2 + (tx - sx)*bend/400,
         t0: k*CH_STEP + irand()*.28, dur: CH_IN*(.75 + irand()*.5), s: .6 + irand()*.9, b: .5 + irand()*.5, ph: irand()*6.28});
@@ -409,9 +412,9 @@ function scatterInk(q){
     }
   });
 }
-function newInk(q, avoidOrb){
-  q.txt = pickInk(); q.st = 'hidden'; q.tt = 0; q.dark = 0; q.el.style.opacity = '0'; q.el.classList.remove('w', 'done'); q.el.style.setProperty('--n', q.txt.length); q.el.innerHTML = [...q.txt].map((c, k) => `<i style="--i:${k}">${c}</i>`).join(''); q.read = 0; q.away = 0;
-  if (!placeInk(q, avoidOrb)) { q.fx = -1; }
+function newInk(q){
+  q.txt = pickInk(); q.st = 'hidden'; q.tt = 0; q.el.style.opacity = '0'; q.el.classList.remove('w', 'done'); q.el.style.setProperty('--n', q.txt.length);
+  q.el.innerHTML = [...q.txt].map((c, k) => `<i style="--i:${k}">${c}</i>`).join('');
 }
 
 // look D: three hidden constellations; a line appears once both of its stars have been lit
@@ -431,10 +434,11 @@ if (LOOK === 3){
 const lines = $('#lines'), lctx = lines.getContext('2d');
 const orb = {x: W/2, y: H*.52, vx:0, vy:0, mass:1, R:R0, heat:0, pop:0, px: W/2, py: H*.52};
 const rest = {x: W/2, y: H*.52};
-if (INK) for (let i = 0, nInk = W < 520 ? 2 : 3; i < nInk; i++){   // two notes on a phone, three on wider screens
-  const el = document.createElement('div'); secretEl.appendChild(el);
-  const q = {el, txt: '', fx: -1, fy: 0, h: 0, read: 0, away: 0, glow: 0}; secrets.push(q); newInk(q, false);
-}
+// one hidden line at a time. It answers from the dark: when the light has rested for a while,
+// it gathers out of gold sand in a dark spot far from the light. If the light comes near, it scatters;
+// after that, a quiet pause before the next line.
+let inkCool = INKSTILL ? 0 : 4, stillT = 0;
+if (INK){ const el = document.createElement('div'); secretEl.appendChild(el); const q = {el, txt: '', fx: -1, fy: 0, h: 0, tt: 0}; secrets.push(q); newInk(q); }
 const finger = {down:false, x:0, y:0, vx:0, vy:0, lastT:0};
 const tilt = {x:0, y:0}, tiltT = {x:0, y:0}, cam = {x:0, y:0};
 const SA = new Float32Array(5), SAt = new Float32Array(5), SD = new Float32Array(5);
@@ -571,8 +575,7 @@ function makePath(){
   const c = [W/2, H*.52];
   const near = (n, off) => { const dx = c[0] - n.fx*W, dy = c[1] - n.fy*H, d = Math.hypot(dx, dy) || 1; return [n.fx*W + dx/d*off, n.fy*H + dy/d*off]; };
   const target = nodes.slice().sort((a, b) => Math.hypot(a.fx*W - W*.64, a.fy*H - H*.36) - Math.hypot(b.fx*W - W*.64, b.fy*H - H*.36))[0];
-  if (INKSTILL && secrets.some(q => q.fx >= 0)){ const q = secrets.filter(q => q.fx >= 0).sort((a, b) => Math.hypot(a.fx - .6, a.fy - .4) - Math.hypot(b.fx - .6, b.fy - .4))[0];
-    return {pts: [c, [q.fx*W + 11, Math.min(q.fy*H + q.h + 58, H - 90)]], dur: 2.6}; }   // rest just below the note, clear of its words
+  if (INKSTILL){ return {pts: [c, [c[0] + W*.12, c[1] + H*.1]], dur: 1.2}; }
   if (LOOK === 3){ const g = groups[0]; return {pts: [c, ...g.ids.map(i => near(nodes[i], 40)), near(nodes[g.ids[0]], 60)], dur: 5.2}; }
   return {pts: [c, near(target, 96)], dur: 2.4};
 }
@@ -779,20 +782,18 @@ function frame(now){
 
   if (INK){
     const RR = R*REACH;
-    for (const q of secrets){
-      if (q.fx < 0){ if (!frozen && irand() < dt*.3) newInk(q, true); continue; }
+    const q = secrets[0];
+    stillT = state === 'free' && Math.hypot(orb.vx, orb.vy) < 30 ? stillT + dt : 0;
+    inkCool -= dt; q.tt += dt;
+    if (q.st === 'hidden' && inkCool <= 0 && stillT > 2){
+      if (placeInk(q)) formInk(q, q.fx*W + cam.x*-.25, q.fy*H + cam.y*-.25);   // the light is resting: an answer gathers in the dark
+      else inkCool = 1;
+    }
+    if (q.st !== 'hidden'){
       const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25;
-      q.ox = x; q.oy = y;
-      q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
-      const cy = clamp(orb.y, y, y + q.h), d = Math.hypot(x + 11 - orb.x, cy - orb.y);
-      const lit = 1 - sstep(RR*3.4, RR*5.6, d);
-      q.tt += dt;
-      if (lit > .6) q.read += dt;
-      if ((q.st === 'hidden' || q.st === 'scatter') && lit > .55) formInk(q, x, y);       // found: the sand gathers into words
-      if (q.st === 'form' || q.st === 'shown'){
-        q.dark = lit < .15 ? q.dark + dt : 0;
-        if (q.dark > 1.1) scatterInk(q);                                                   // the light has left: it falls away as sand
-      }
+      q.ox = x; q.oy = y; q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
+      const d = Math.hypot(x + 11 - orb.x, clamp(orb.y, y, y + q.h) - orb.y);
+      if ((q.st === 'form' || q.st === 'shown') && !INKSTILL && (d < RR*4.6 || (q.st === 'shown' && q.tt > 14))) scatterInk(q);   // shy of the light; or simply time to go
       const chars = inkChars(q), n = chars.length;
       if (q.st === 'form'){
         chars.forEach((i, k) => { const a = sstep(k*CH_STEP + CH_IN*.7, k*CH_STEP + CH_IN*1.25, q.tt);
@@ -800,10 +801,10 @@ function frame(now){
         if (q.tt > (n - 1)*CH_STEP + CH_IN*1.6){ q.st = 'shown'; q.tt = 0; q.el.classList.add('done'); }   // signed once it is whole
       } else if (q.st === 'scatter'){
         chars.forEach((i, k) => { const a = 1 - sstep(k*.06, k*.06 + .45, q.tt); i.style.opacity = a.toFixed(3); });
-        if (q.tt > 3){ q.st = 'hidden'; q.el.style.opacity = '0'; if (!INKSTILL) newInk(q, true); }   // once it has fallen away as sand, it hides somewhere new with new words
+        if (q.tt > 3){ newInk(q); inkCool = 10; }   // gone: new words wait, and the next answer comes after a quiet pause
       }
-      if (INKSTILL && !inkFreeze && ((/sand/.test(HASH) && q.st === 'form' && q.tt > 1.15) || (q.st === 'shown' && q.tt > .4))) inkFreeze = true;
     }
+    if (INKSTILL && !inkFreeze && ((/sand/.test(HASH) && q.st === 'form' && q.tt > 1.15) || (q.st === 'shown' && q.tt > .4))) inkFreeze = true;
     // draw the sand
     const dp = Math.min(devicePixelRatio || 1, 2);
     if (sandCv.width !== Math.round(W*dp)){ sandCv.width = Math.round(W*dp); sandCv.height = Math.round(H*dp); }
