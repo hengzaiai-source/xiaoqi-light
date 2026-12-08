@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060507">
 <title>小栖 · 验收清单</title>
-<meta name="claude:search" content="小栖液态光原型 v19 的验收清单：按入口、说不出口、八个功能、星空与声音分组，逐条写明怎么操作、应该看到什么，每条可以点「亲手试」、标记通过或有问题并写备注，最后一键复制验收结果发回。">
+<meta name="claude:search" content="小栖液态光原型 v20 的验收清单：按入口、说不出口、八个功能、星空与声音分组，逐条写明怎么操作、应该看到什么，每条可以点「亲手试」、标记通过或有问题并写备注，最后一键复制验收结果发回。">
 <style>
 /* VOICE   清楚、具体，像一张交给客户的检查表
    IDEA    一条一件事：怎么做 → 应该看到什么 → 通过 / 有问题
@@ -59,8 +59,8 @@ textarea{grid-column:2;display:none;width:100%;min-height:76px;margin-top:8px;pa
 </head>
 <body>
 <div class="wrap">
-  <h1>小栖 v19 验收清单</h1>
-  <p class="lede">这一版按上次的九条意见改过，标着「改」的是这次变了的地方。共 20 条，分成四组，每条写了怎么操作、应该看到什么。效果图见<a href="board.html?v=19">效果图页</a>。</p>
+  <h1>小栖 v20 验收清单</h1>
+  <p class="lede">这一版按上次的九条意见改过，也让首页的入口更好找；标着「改」的是这两次变了的地方。共 20 条，分成四组，每条写了怎么操作、应该看到什么。效果图见<a href="board.html?v=20">效果图页</a>。</p>
   <div class="how"><b>怎么验收：</b>用手机打开每条的「亲手试」，照着做一遍。符合就点「通过」；不符合或想改，就点「有问题」，写一句备注。全部看完后，点最下面的「复制验收结果」，把内容发回给我们。勾选会自动保存在这台手机上。</div>
   <div class="prog" aria-live="polite"><span id="progT"></span><div class="bar"><i class="o" id="barO"></i><i class="x" id="barX"></i></div></div>
   <div id="list"></div>
@@ -79,13 +79,13 @@ textarea{grid-column:2;display:none;width:100%;min-height:76px;margin-top:8px;pa
 <div class="toast" id="toast" role="status"></div>
 <script>
 {
-const P = 'proto.html?v=19';
+const P = 'proto.html?v=20';
 const GROUPS = [
   ['一、怎么进入功能', '新功能都从黑暗里的星星或光本身进入，不需要菜单。', [
-    ['从星星进入功能', '按住光不动约一秒，伸出光丝后，拖向「呼吸」「释放」「被听见」「有人陪」「一件小事」「睡前放下」任意一颗。', '光到达星星时闪一下，随即进入那个功能；黑暗和其他星星变暗。', ''],
-    ['从记忆星星进入', '同样的方法，拖向「上周的面试」「妈妈的电话」或「楼下那只猫」。', '进入「被听见」，小栖的第一句话会提到那段记忆。', ''],
-    ['从心情星星进入', '拖向「委屈」「松了口气」或「有点累」。', '小栖问「这是你之前的心情……现在呢？」，下面有「还是这样」「不一样了」。', ''],
-    ['轻点光', '在黑暗里轻点一下光（点一下就松开）。', '四根细光丝连出四个选项：雾玻璃、心里的天气、身体地图、让光猜猜。点空白处回到黑暗。', 'open-unsaid'],
+    ['改 · 从星星进入功能', '先看黑暗里：有六颗星星在微微发亮、慢慢呼吸。按住光不动（约半秒，手指轻微抖动没关系），六根光丝会同时连向这六颗星，每颗浮出名字。顺着一根往那颗星滑过去一小段（大约三分之一），松手。', '滑动时选中的那颗变亮、名字放大，其他变暗；松手后光沿光丝飞过去，闪一下进入那个功能。没滑够就松手，小栖会说「再往星星那边多滑一点，再松手」。慢慢拖着光画画时，不会冒出光丝。', ''],
+    ['改 · 从记忆星星进入', '先把光拖到「上周的面试」「妈妈的电话」或「楼下那只猫」旁边（名字会浮出来），再按住光，顺着连向它的光丝滑过去。', '进入「被听见」，小栖的第一句话会提到那段记忆。', ''],
+    ['改 · 从心情星星进入', '同样先把光拖到「委屈」「松了口气」或「有点累」旁边，再按住光，滑向它。', '小栖问「这是你之前的心情……现在呢？」，下面有「还是这样」「不一样了」。', ''],
+    ['改 · 轻点光', '第一次从任何功能回到黑暗后，小栖会提示「轻点我一下，告诉我你现在怎么样」。照做：轻点一下光（点一下就松开）。', '四根细光丝连出四个选项：雾玻璃、心里的天气、身体地图、让光猜猜。点空白处回到黑暗。', 'open-unsaid'],
     ['随时退出', '在任何功能里，点右下角「回到黑暗」。', '马上回到黑暗，光重新跟着手指走。', 'open-breathe']
   ]],
   ['二、说不出口的时候', '轻点光之后的四种说法，最后都会请你确认心情。', [
@@ -111,7 +111,7 @@ const GROUPS = [
   ]]
 ];
 const items = GROUPS.flatMap(g => g[2]);
-const KEY = 'qideng-check-v19';
+const KEY = 'qideng-check-v20';
 let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(_){}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(_){} };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -137,7 +137,7 @@ document.querySelectorAll('.item').forEach(li => { const k = li.dataset.k, ta = 
 paint();
 const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); };
 document.getElementById('copy').onclick = async () => {
-  const lines = ['小栖 v19 验收结果'];
+  const lines = ['小栖 v20 验收结果'];
   items.forEach(([name], i) => { const s = st[i + 1] || {}; lines.push(`${i + 1}. ${name}：${s.v === 'ok' ? '通过' : s.v === 'bad' ? '有问题' + (s.note ? '——' + s.note.trim() : '') : '未看'}`); });
   const txt = lines.join('\n');
   try { await navigator.clipboard.writeText(txt); toast('已复制，可以直接粘贴发回'); }
