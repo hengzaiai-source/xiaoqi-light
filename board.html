@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060507">
+<title>小栖 · 效果图</title>
+<meta name="claude:search" content="小栖液态光原型的效果图页：并排几张手机画面定格，展示黑暗里的微弱星光、被光照到时星星亮起并浮出文字，以及对焦、隐形的字、星座三个可选方向。深色背景，每张都能点开亲手试。">
+<style>
+/* VOICE   安静、克制，让画面自己说话
+   IDEA    暗房里挂着几张刚冲出来的样片，等人挑
+   PICTURE 并排的手机画面定格，每张停在"光照到"的那一刻
+   COLOUR  近黑 #060507；烛金 #FFC98A 只用在编号和链接上
+   TYPE    iPhone 系统字体（苹方），细字重、留白
+   LAYOUT  标题、必改的两张对照、三个可选方向；手机上两列 */
+:root{color-scheme:dark;--bg:#060507;--ink:#f3e9de;--dim:rgba(243,233,222,.6);--line:rgba(255,220,180,.1);--gold:#ffc98a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  padding:max(28px,env(safe-area-inset-top)) max(5vw,16px) max(40px,env(safe-area-inset-bottom))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{margin:0;font-weight:300;font-size:clamp(28px,4.4vw,44px);line-height:1.1;letter-spacing:.04em;text-wrap:balance}
+.lede{margin:14px 0 0;color:var(--dim);max-width:60ch}
+h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
+.sub{margin:0 0 18px;color:var(--dim);font-size:15px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,280px))}
+.g3{grid-template-columns:repeat(3,minmax(0,280px))}
+.card{display:flex;flex-direction:column;gap:8px}
+.screen{position:relative;aspect-ratio:390/844;border-radius:28px;overflow:hidden;background:#040305;border:1px solid var(--line)}
+.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.tag{position:absolute;left:14px;top:12px;font-weight:300;font-size:20px;color:var(--gold);text-shadow:0 1px 8px #000}
+.card h3{margin:6px 0 0;font-weight:500;font-size:17px}
+.card p{margin:0;color:var(--dim);font-size:15px}
+.card a{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;margin-top:2px;border-radius:22px;
+  border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
+.card a:hover{border-color:rgba(255,201,138,.45)}
+.card a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.foot{margin-top:36px;color:rgba(243,233,222,.42);font-size:14px}
+@media(max-width:720px){.g2,.g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.screen{border-radius:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>小栖：光照到的地方，才有东西</h1>
+  <p class="lede">光和拖尾都回到原版，不再改动。这一轮只改黑暗里的星星和文字。下面每张都是定格的效果图，点「亲手试」可以在手机上拖着光玩。</p>
+
+  <h2>这次一定会改的</h2>
+  <p class="sub">没照到的地方只有很微弱的星光；光照到时，星星轻轻亮一点，文字像照片显影一样从模糊里浮出来。光离开后，字会慢慢淡回黑暗。文字改用 iPhone 系统字体（苹方）。</p>
+  <div class="grid g2" id="must"></div>
+
+  <h2>再加一点新鲜感（可选）</h2>
+  <p class="sub">三个方向都建立在上面的改动上，可以选一个，也可以都不要。</p>
+  <div class="grid g3" id="extra"></div>
+
+  <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。星星名称和藏起来的话都是示例文字。</p>
+</div>
+<script>
+{
+const MUST = [
+  ['1', '没照到', '整片黑暗里只有极淡的星光，像远处的星，看不清名字。', 'still-dark', ''],
+  ['2', '照到时', '靠近的星星微微亮起，名字浮出来；边缘那颗还在显影中，字是半模糊的。', 'still-lit', '']
+];
+const EXTRA = [
+  ['A', '对焦', '没照到的星星是失焦的光斑，像相机没对上焦；光一靠近，它就对焦成清楚的一点，字跟着变清楚。', 'still-look-b', 'look-b'],
+  ['B', '隐形的字', '黑暗里写着几句竖排的话，平时完全看不见，只有光扫过时才读得到，像用手电照出隐形墨水。', 'still-look-c', 'look-c'],
+  ['C', '星座', '被照亮过的星星会记住，几颗都照到后，它们之间连起一条细线，拼出一个星座和它的名字。', 'still-look-d', 'look-d']
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card = ([n, name, desc, still, live]) => `
+  <div class="card">
+    <div class="screen"><iframe src="proto.html#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <h3>${esc(name)}</h3>
+    <p>${esc(desc)}</p>
+    <a href="proto.html${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+  </div>`;
+document.getElementById('must').innerHTML = MUST.map(card).join('');
+document.getElementById('extra').innerHTML = EXTRA.map(card).join('');
+}
+</script>
+</body>
+</html>
