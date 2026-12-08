@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+#labels .dot{display:inline-block;width:5px;height:5px;margin:0 7px 2px 0;border-radius:50%;vertical-align:middle;box-shadow:0 0 6px currentColor}
 #labels span{position:fixed;left:0;top:0;white-space:nowrap;pointer-events:none;opacity:0;
   font:300 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#fff3e4;
   text-shadow:0 0 12px rgba(255,180,110,.35);will-change:transform,opacity,filter;transform-origin:50% 0}
@@ -164,7 +165,7 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
 .sheet a.num{color:#ffe2bd;text-decoration:none;border-bottom:1px solid rgba(255,226,189,.35)}
 .typing .hint{bottom:calc(env(safe-area-inset-bottom) + 128px)}
 #back{display:none}
-.in-mod #back{display:inline-block}
+.in-mod #back{display:inline-block;color:rgba(236,240,250,.78)}
 .in-mod #motion{display:none}
 .foot{transition:opacity 2s ease}
 .asleep .foot{opacity:.12}
@@ -679,9 +680,10 @@ function spawnDrops(t){
   snd.flick();
   if (flicks.length >= 3 && t - lastFlickSay > 40){ say('甩吧，我接得住。'); lastFlickSay = t; }
 }
-function nearestNodes(){
-  return nodes.map((n, i) => ({i, d: Math.hypot(n.sx-orb.x, n.sy-orb.y)}))
-    .sort((a, b) => a.d - b.d).filter((c, j) => j < 3 || (c.d < 300 && j < 4)).map(c => c.i);
+function nearestNodes(){   // the two nearest feature stars are always among the threads, then the nearest others
+  const by = nodes.map((n, i) => ({i, d: Math.hypot(n.sx-orb.x, n.sy-orb.y), m: n.kind === 'm'})).sort((a, b) => a.d - b.d);
+  const fn = by.filter(c => c.m).slice(0, 2), rest_ = by.filter(c => !fn.includes(c)).filter((c, j) => j < 1 || (c.d < 300 && j < 2));
+  return fn.concat(rest_).sort((a, b) => a.d - b.d).map(c => c.i);
 }
 function startFils(){
   state = 'fil'; foundHold = true; sel = -1;
@@ -728,15 +730,16 @@ const shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i-
 const clip = (s, n) => { const a = [...String(s).replace(/\s+/g, ' ').trim()]; return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); };
 const buzz = p => { if (DEMO) return; try { navigator.vibrate && navigator.vibrate(p); } catch(_){} };
 function detect(t){
-  const rules = [[/想死|自杀|不想活|活不下去|结束生命|轻生|伤害自己/, 'crisis'], [/睡不着|失眠|睡前|放下今天/, '睡不着'], [/气死|生气|愤怒|火大|受够|讨厌|批评/, '愤怒'],
+  const rules = [[/想死|自杀|不想活|活不下去|结束生命|轻生|伤害自己/, 'crisis'], [/睡不着|睡不好|失眠|睡前|放下今天/, '睡不着'], [/气死|生气|愤怒|火大|受够|讨厌|批评/, '愤怒'],
     [/烦/, '烦躁'], [/压力|做不完|截止|来不及|考试|汇报/, '压力大'], [/焦虑|紧张|慌|担心|不安/, '焦虑'], [/委屈|冤枉|不公平|吵架/, '委屈'],
     [/失望/, '失望'], [/分手|心碎|想哭|难过|伤心/, '心碎'], [/想念|思念|想家/, '思念'], [/孤单|寂寞|一个人|没人懂|没人/, '孤单'], [/空虚|没意思/, '空虚'],
-    [/累|疲惫|没力气|不想动|提不起/, '心累'], [/开心|高兴|好事|顺利|不错|很棒/, '开心'], [/感谢|感激|谢谢/, '感激']];
+    [/不够好|没用|好差|失败|丢人|丢脸|怀疑自己/, '自我怀疑'], [/累|疲惫|没力气|不想动|提不起/, '心累'], [/开心|高兴|好事|顺利|不错|很棒/, '开心'], [/感谢|感激|谢谢/, '感激']];
   const hit = rules.find(x => x[0].test(t)); return hit ? hit[1] : null;
 }
+const feel = e => ({'压力大': '压力很大', '睡不着': '睡不着', '被忽略': '被忽略了', '无力': '没什么力气', '自我怀疑': '有点怀疑自己'})[e] || '有点' + e;   // reads naturally after 你 / 你是不是
 const FEEL = {'愤怒': '被这样对待，生气很正常', '烦躁': '烦的时候，什么都不顺', '压力大': '事情堆在一起，心会悬着', '焦虑': '心悬着的感觉，很累人',
   '委屈': '换作是谁，都会觉得委屈', '失望': '期待落空，是会难过的', '心碎': '难过就难过吧，我在', '思念': '想念一个人，心会空一块',
-  '孤单': '一个人扛着，很辛苦吧', '空虚': '空落落的，也是一种累', '心累': '累了，就先什么都不做', '睡不着': '睡不着的夜，特别长',
+  '孤单': '一个人扛着，很辛苦吧', '自我怀疑': '你比自己以为的，要好一些', '空虚': '空落落的，也是一种累', '心累': '累了，就先什么都不做', '睡不着': '睡不着的夜，特别长',
   '开心': '多说一点给我听', '感激': '能被这样对待，真好'};
 
 let openedOnce = false, mod = null, skyOpen = false, breathAmt = 0, orbS = 1, dim = 0, sleep = 0, tintA = 0, tintC = [1, .62, .3], usedUnsaid = false, saidTap = false, riser = null, tapStart = null;
@@ -832,7 +835,7 @@ function makeLine(txt, cx, cy, cool){
 function charCentres(q){ const er = q.el.getBoundingClientRect(); return q.chars.map(i => { const r = i.getBoundingClientRect(); return [r.left + r.width/2 - er.left, r.top + r.height/2 - er.top]; }); }
 function speak(txt, o = {}){
   if (!o.keep) hush();
-  const ls = splitLine(txt, o.max || 11).map(s => s.replace(/[，。、；：]$/, '')), lh = 38, y0 = (o.y ?? H*.24) - (ls.length - 1)*lh/2;
+  const ls = splitLine(txt, o.max || 13).map(s => s.replace(/[，。、；：]$/, '')), lh = 38, y0 = (o.y ?? H*.24) - (ls.length - 1)*lh/2;
   let end = 0;
   ls.forEach((s, k) => { const q = makeLine(s, o.x ?? W/2, y0 + k*lh, false); q.gn = 30;
     formInk(q, q.ox, q.oy); q.tt = -k*.5; end = Math.max(end, k*.5 + ([...s].length - 1)*CH_STEP + CH_IN*1.6); });
@@ -932,6 +935,7 @@ function finishMod(note, emo){   // a finished moment becomes a star in the sky
   later(() => { exitMod(); say('这一刻，收进了你的星空', 3200); $('#skyBtn').classList.add('new'); }, 1900);
 }
 $('#back').onclick = () => { snd.tap(); exitMod(); };
+for (const n of nodes) if (n.kind === 'm'){ const c = MODS[NAME2MOD[n.name]].color, d = document.createElement('i'); d.className = 'dot'; d.style.background = c; d.style.color = c; n.el.prepend(d); }   // a feature star: a small dot in its colour, unlike memories and moods
 const MEM = {'上周的面试': '我记得，那天你有点紧张', '妈妈的电话': '我记得，那通电话之后你很安静', '楼下那只猫': '我记得，你说它又来窗台了'};
 const ESTAR = {'委屈': '委屈', '松了口气': '平静', '有点累': '心累'};
 function openNode(n){
@@ -998,7 +1002,7 @@ M.vent = {
 M.night = {
   enter(){
     ctl.pin = {x: .5, y: .42}; ctl.dim = .93; mod.n = 0;
-    const ms = speak('睡前，把放不下的事一件件交给我', {y: H*.18});
+    const ms = speak('睡前，把放不下的事，一件件交给我', {y: H*.18});
     later(() => M.night.ask(), ms*.6);
   },
   ask(){ mod.asking = true; field(mod.n ? '还有一件？' : '一件放不下的事', '放进光里', v => M.night.put(v)); choices([[mod.n ? '没有了' : '今天没什么放不下', () => M.night.done()]], H*.6); },
@@ -1015,7 +1019,7 @@ M.night = {
   },
   good(k){
     if (k === 3) return M.night.sleep();
-    if (k === 0) speak('今天有什么小小的好事吗？', {y: H*.18});
+    if (k === 0) speak('今天，有什么小小的好事吗？', {y: H*.18});
     field(['第一件，再小都算', '第二件', '最后一件'][k], '记下', v => {
       clearChoices(); const qs = showUser(v, H*.7);
       later(() => { qs.forEach((q, j) => riseInk(q, j*.2)); snd.shimmer(); }, 900);
@@ -1044,7 +1048,7 @@ M.talk = {
   enter(ctx){
     ctl.pin = {x: .5, y: .5}; ctl.dim = .84; mod.turn = 0; mod.emo = ctx.emo || null;
     if (ctx.text){ M.talk.hear(ctx.text); return; }
-    const first = ctx.memory ? `想说说「${ctx.memory}」吗？${MEM[ctx.memory] || ''}` : ctx.emo ? `听起来，你现在有点${ctx.emo}。我在，慢慢说` : '我在。想从哪里说起都可以';
+    const first = ctx.memory ? `想说说「${ctx.memory}」吗？${MEM[ctx.memory] || ''}` : ctx.emo ? `听起来，你现在${feel(ctx.emo)}。我在，慢慢说` : '我在。想从哪里说起都可以';
     const ms = speak(first, {y: H*.22, max: 12});
     later(() => { M.talk.ask(); hint('也可以按住光，直接说', 4200); }, ms*.6);
   },
@@ -1052,17 +1056,17 @@ M.talk = {
   hear(v){
     mod.asking = false; closeField(); clearChoices(); hush(); if (!mod.first) mod.first = v;
     const qs = showUser(v, H*.74);
-    later(() => { qs.forEach((q, k) => absorbInk(q, k*.2)); ctl.heat = .9; snd.crumble(.4); }, 1100);
+    later(() => { qs.forEach((q, k) => absorbInk(q, k*.2)); ctl.heat = .9; snd.crumble(.4); }, 900);
     const e = detect(v);
-    if (e === 'crisis') return later(() => M.talk.crisis(), 2700);
+    if (e === 'crisis') return later(() => M.talk.crisis(), 2400);
     if (e && !mod.emo) mod.emo = e;
-    later(() => { ctl.heat = 0; const ms = speak(M.talk.reply(e), {y: H*.22, max: 12}); mod.turn++;
-      later(() => mod.turn >= 3 ? M.talk.offer() : M.talk.ask(), ms*.6 + 300); }, 1100 + 2000);
+    later(() => { ctl.heat = 0; const ms = speak(M.talk.reply(e), {y: H*.22, max: 14}); mod.turn++;
+      if (mod.turn >= 3) later(() => M.talk.offer(), ms + 1800); else later(() => M.talk.ask(), ms*.6 + 300); }, 900 + 1700);   // the last answer is read before anything new is offered
   },
   reply(e){
     const t = mod.turn;
-    if (t === 0) return e === '开心' || e === '感激' ? `真好。${FEEL[e]}` : e ? `听起来，你有点${e}。${FEEL[e] || '能多说一点吗？'}` : '嗯，我在听。能多说一点吗？';
-    if (t === 1) return mod.emo === '开心' ? '那一刻，你心里是什么感觉？' : pick(['所以这件事，一直压在你心上', '换作是谁，都会不好受的']) + '。那时候，最难受的是哪一部分？';
+    if (t === 0) return e === '开心' || e === '感激' ? `真好。${FEEL[e]}` : e ? `听起来，你${feel(e)}。${FEEL[e] || '能多说一点吗？'}` : '嗯，我在听。能多说一点吗？';
+    if (t === 1) return mod.emo === '开心' ? '那一刻，你心里是什么感觉？' : pick(['所以这件事，一直压在你心上吧', '换作是谁，都会不好受的']) + '。最难受的，是哪一部分？';
     return '你愿意说出来，已经很不容易了';
   },
   offer(){
@@ -1088,7 +1092,8 @@ M.talk = {
   }
 };
 /* 有人陪: anonymous lights of people also awake; light one and it reaches you */
-const ANON = ['也睡不着', '刚下夜班', '在听雨', '明天要考试', '有点想家', '一个人在加班', '在等天亮', '刚哭过，好多了', '在阳台吹风', '刚哄睡孩子'];
+const ANON_N = ['也睡不着', '刚下夜班', '在听雨', '明天要考试', '有点想家', '一个人在加班', '在等天亮', '刚哭过，好多了', '在阳台吹风', '刚哄睡孩子'];
+const ANON_D = ['在午休', '刚开完会', '在地铁上', '在等外卖', '有点走神', '在晒太阳', '刚下课', '在排队', '有点想家', '在窗边发呆'];
 M.lonely = {
   enter(){
     ctl.pin = {x: .5, y: .78}; ctl.scale = .85; ctl.dim = .72; mod.taps = 0; mod.pulses = [];
@@ -1107,7 +1112,7 @@ M.lonely = {
   light(l){
     l.lit = mod.t; mod.taps++; buzz(8); snd.star(mod.taps + 2);
     mod.pulses.push({a: l, t0: mod.t});
-    const msg = ANON[(mod.taps*3 + Math.floor(irand()*3)) % ANON.length];
+    const A = HOUR >= 22 || HOUR < 5 ? ANON_N : ANON_D, msg = A[(mod.taps*3 + Math.floor(irand()*3)) % A.length];
     later(() => { orb.pop = .7; snd.pluck(); anonTag(l, msg); }, 900);
     if (mod.taps === 1) later(() => {   // someone lights you back
       const o = mod.lights.find(m => !m.lit && mod.t > m.born); if (!o) return;
@@ -1190,7 +1195,7 @@ function confirmEmo(e, prefix){
   if (!mod || mod.key !== 'unsaid') startMod('unsaid', {silent: 1});
   closePanel(); arcEl.classList.remove('on'); if (mod.arc && mod.arc.closing == null) mod.arc.closing = mod.t;
   if (!e) return alts(true);
-  const ms = speak(`${prefix || ''}听起来，你是不是有点${e}？`, {y: H*.24, max: 13});
+  const ms = speak(`${prefix || ''}听起来，你是不是${feel(e)}？`, {y: H*.24, max: 13});
   later(() => choices([['对', () => goEmo(e)], ['不太对', () => alts(false, e)]], H*.4), ms*.7);
 }
 function alts(unsure_, not){
@@ -1456,7 +1461,7 @@ function frame(now){
     if (sel >= 0){ const n = nodes[sel]; if (Math.hypot(orb.x - n.sx, orb.y - n.sy) < Math.max(28, R*.9)) arrive(n); }
     else if (vl > 110){ retractAll(); state = 'free'; holdT = 0; }
   }
-  if (!mod && !finger.down && saidHold && !saidTap && !usedUnsaid && playT > 22){ say('轻点我一下，告诉我你现在怎么样。', 5200); saidTap = true; }
+  if (!mod && !finger.down && (saidHold || foundHold) && !saidTap && !usedUnsaid && playT > 22){ say('轻点我一下，告诉我你现在怎么样。', 5200); saidTap = true; }
   if (!mod && !finger.down && !saidHold && !foundHold && playT > 10){ say('试试按住我，别动。', 4600); saidHold = true; }
   if (!mod && !skyOpen && idleT > 20 && t - lastIdleSay > 60 && state === 'free'){ say('我在这儿。'); lastIdleSay = t; }
   if (t > 1.9 && !touched && !mod && !skyOpen && !OPEN && !sayEl.dataset.done){ sayEl.dataset.done = 1; sayEl.dataset.intro = 1; say('手指到哪儿，我就跟到哪儿。', 6000); }
@@ -1477,7 +1482,8 @@ function frame(now){
     }
   } else {
     let tx, ty;
-    if (mod && ctl.pin){ tx = ctl.pin.x*W; ty = ctl.pin.y*H; }   // pins are fractions of the screen
+    if (mod && ctl.pin){ tx = ctl.pin.x*W; ty = ctl.pin.y*H;   // pins are fractions of the screen
+      if (finger.down && !mod.listen && !(mod.ph && mod.key === 'breathe')){ tx += (finger.x - tx)*.16; ty += (finger.y - ty)*.16; } }   // still alive under the finger, without leaving its place
     else if (state === 'hold'){ tx = finger.x; ty = finger.y; }
     else if (state === 'fil'){
       // the light slides along the chosen thread under the finger; with no thread chosen it leans toward the finger

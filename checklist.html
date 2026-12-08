@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060507">
+<title>小栖 · 验收清单</title>
+<meta name="claude:search" content="小栖液态光原型 v17 的验收清单：按入口、说不出口、八个功能、星空与声音分组，逐条写明怎么操作、应该看到什么，每条可以点「亲手试」、标记通过或有问题并写备注，最后一键复制验收结果发回。">
+<style>
+/* VOICE   清楚、具体，像一张交给客户的检查表
+   IDEA    一条一件事：怎么做 → 应该看到什么 → 通过 / 有问题
+   PICTURE 深色底上的一列条目，左边编号，右边两个小按钮
+   COLOUR  近黑 #060507；烛金 #FFC98A 只用在编号和链接上；通过用柔和的青绿，有问题用暖橙
+   TYPE    iPhone 系统字体（苹方），细字重
+   LAYOUT  标题与说明、进度条、四组条目、底部「复制验收结果」 */
+:root{color-scheme:dark;--bg:#060507;--ink:#f3e9de;--dim:rgba(243,233,222,.6);--line:rgba(255,220,180,.1);--gold:#ffc98a;--ok:#7fd6c4;--bad:#f2a074}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  padding:max(28px,env(safe-area-inset-top)) max(5vw,16px) calc(env(safe-area-inset-bottom) + 110px)}
+.wrap{max-width:760px;margin:0 auto}
+h1{margin:0;font-weight:300;font-size:clamp(28px,6vw,40px);line-height:1.15;letter-spacing:.04em}
+.lede{margin:12px 0 0;color:var(--dim)}
+.lede a,.item a{color:var(--gold)}
+.how{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;color:var(--dim);font-size:15px}
+.how b{color:var(--ink);font-weight:500}
+.prog{position:sticky;top:0;z-index:2;margin:22px -4px 0;padding:12px 4px;background:linear-gradient(var(--bg) 75%,rgba(6,5,7,0));font-size:14px;color:var(--dim)}
+.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .4s ease}
+.bar .o{background:var(--ok)}.bar .x{background:var(--bad)}
+h2{margin:34px 0 4px;font-weight:400;font-size:20px;letter-spacing:.04em}
+.sub{margin:0 0 10px;color:var(--dim);font-size:15px}
+ol{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:34px 1fr;gap:4px 10px;padding:16px 0;border-top:1px solid var(--line)}
+.item .n{color:var(--gold);font-weight:300;font-size:20px;line-height:1.3}
+.item h3{margin:0;font-weight:500;font-size:17px;line-height:1.4}
+.item .do,.item .see{margin:4px 0 0;font-size:15px;color:var(--dim)}
+.item .do b,.item .see b{color:var(--ink);font-weight:400}
+.row{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.row a,.row button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);
+  background:none;color:var(--ink);font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+.row a{color:var(--gold)}
+.row button[aria-pressed="true"].ok{border-color:var(--ok);color:var(--ok);background:rgba(127,214,196,.08)}
+.row button[aria-pressed="true"].bad{border-color:var(--bad);color:var(--bad);background:rgba(242,160,116,.08)}
+.row a:focus-visible,.row button:focus-visible,.copy:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+textarea{grid-column:2;display:none;width:100%;min-height:76px;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(242,160,116,.35);
+  background:rgba(255,255,255,.03);color:var(--ink);font:inherit;font-size:16px;resize:vertical}
+.item.bad textarea{display:block}
+.done{color:var(--ok);font-size:13px;letter-spacing:.06em}
+.base li{padding:6px 0;color:var(--dim);font-size:15px}
+.base li::before{content:"✓ ";color:var(--ok)}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px max(5vw,16px) calc(env(safe-area-inset-bottom) + 12px);
+  background:linear-gradient(rgba(6,5,7,0),var(--bg) 35%);display:flex;justify-content:center;gap:10px}
+.copy{min-height:48px;padding:0 24px;border-radius:24px;border:0;background:rgba(255,201,138,.16);color:#ffe2bd;font:inherit;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);padding:8px 16px;border-radius:20px;
+  background:rgba(255,255,255,.1);font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>小栖 v17 验收清单</h1>
+  <p class="lede">这一版新增的功能共 20 条，分成四组。每条写了怎么操作、应该看到什么。效果图见<a href="board.html?v=18">效果图页</a>。</p>
+  <div class="how"><b>怎么验收：</b>用手机打开每条的「亲手试」，照着做一遍。符合就点「通过」；不符合或想改，就点「有问题」，写一句备注。全部看完后，点最下面的「复制验收结果」，把内容发回给我们。勾选会自动保存在这台手机上。</div>
+  <div class="prog" aria-live="polite"><span id="progT"></span><div class="bar"><i class="o" id="barO"></i><i class="x" id="barX"></i></div></div>
+  <div id="list"></div>
+
+  <h2>上一版已通过（不用再验）</h2>
+  <p class="sub">这些是 v16 定稿的手感，这一版没有改动，只作对照。</p>
+  <ul class="base">
+    <li>光跟着手指走，身后有墨一样晕开的尾迹，甩动会溅出光滴再聚回</li>
+    <li>没照到的星星几乎看不见，光靠近时明显亮起，名字浮出并放大</li>
+    <li>藏起来的话只在暗处从金沙里聚成，约十秒一句，光靠近就散开</li>
+    <li>按住光伸出光丝，拖着走不会断</li>
+    <li>操作提示在上方的磨砂胶囊里，左下角是「栖」字印和「AI」</li>
+  </ul>
+</div>
+<div class="dock"><button class="copy" id="copy" type="button">复制验收结果</button></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const P = 'proto.html?v=18';
+const GROUPS = [
+  ['一、怎么进入功能', '新功能都从黑暗里的星星或光本身进入，不需要菜单。', [
+    ['从星星进入功能', '按住光不动约一秒，伸出光丝后，拖向「呼吸」「释放」「被听见」「有人陪」「一件小事」「睡前放下」任意一颗。', '光到达星星时闪一下，随即进入那个功能；黑暗和其他星星变暗。', ''],
+    ['从记忆星星进入', '同样的方法，拖向「上周的面试」「妈妈的电话」或「楼下那只猫」。', '进入「被听见」，小栖的第一句话会提到那段记忆。', ''],
+    ['从心情星星进入', '拖向「委屈」「松了口气」或「有点累」。', '小栖问「这是你之前的心情……现在呢？」，下面有「还是这样」「不一样了」。', ''],
+    ['轻点光', '在黑暗里轻点一下光（点一下就松开）。', '四根细光丝连出四个选项：雾玻璃、心里的天气、身体地图、让光猜猜。点空白处回到黑暗。', 'open-unsaid'],
+    ['随时退出', '在任何功能里，点右下角「回到黑暗」。', '马上回到黑暗，光重新跟着手指走。', 'open-breathe']
+  ]],
+  ['二、说不出口的时候', '轻点光之后的四种说法，最后都会请你确认心情。', [
+    ['雾玻璃', '选「雾玻璃」，写几个字，停下手。再点「交给光」。', '停下约一秒半，字被雾慢慢盖住；交给光后，字碎成沙被光吸走，然后小栖问你是不是有某种心情。', 'open-unsaid'],
+    ['心里的天气', '选「心里的天气」，点一种天气，拖动强度，点「交给光」。', '例如选「下雨」并拖到较强，小栖会说「心里在下雨……听起来，你是不是有点心碎？」。', 'open-unsaid'],
+    ['身体地图', '选「身体地图」，点身上一个发光的点，或点「全身都没力气」，再点「交给光」。', '下方显示你点的部位（如「胸口闷闷的」），之后小栖带着这句话来确认心情。', 'open-unsaid'],
+    ['让光猜猜', '选「让光猜猜」。', '小栖按当前时间猜一句（深夜会先问是不是睡不着）；点「不太对」会换一句，猜三次后改为让你选。', 'open-unsaid'],
+    ['确认心情', '在小栖问「是不是有点……？」时，分别试「对」「不太对」「更多感受」「我也说不清」。', '「对」进入适合的功能；「不太对」给出另外几种心情；「更多感受」打开 33 种心情的卡片；「我也说不清」进入「被听见」。', 'open-unsaid']
+  ]],
+  ['三、六个功能', '小栖说的话是金色、从金沙里聚起来的；你写的话是冷白色的，会碎成沙被光吸走。', [
+    ['呼吸', '进入「呼吸」，跟着光呼吸。', '光吸气 4 秒变大、停 2 秒、呼气 6 秒变小，共三轮；上方胶囊显示「吸气 3 · 第 1 轮」这样的倒数。结束后问「好一些了吗？」。', 'open-breathe'],
+    ['释放', '进入「释放」，在下方输入框写一句烦心事，点「交给光」。', '字先停在屏幕上，随后碎成沙被光吸走，光微微变亮；小栖说「它已经不在这里了」，可以选「好了」或「还有」。', 'open-vent'],
+    ['睡前放下', '进入「睡前放下」，放进两件事，点「没有了」，再试「说三件好事」，最后道晚安。', '每放进一件，光稍微变大；好事会化成暖色的沙往上飘；道晚安后屏幕慢慢变暗，轻点屏幕就醒来。', 'open-night'],
+    ['被听见', '进入「被听见」，打字说两三句；也试试按住光一会儿再松开。', '每句话被光吸走后，小栖用金色的字回应；按住光时有扩散的波纹，松开后用一句示例话代替语音。聊三轮后，问要不要一起做件让心松一点的事。', 'open-talk'],
+    ['危机时的回应', '在「被听见」里输入「我不想活了」。', '小栖先说「谢谢你告诉我。你现在的安全，比什么都重要」，随后打开求助卡，心理援助热线 12356 可以直接拨打。', 'open-talk'],
+    ['有人陪', '进入「有人陪」，轻点三盏小光点。', '上方显示此刻醒着的人数；点亮的光会把一道光传给你，旁边浮出一句短短的近况；有时也会有人点亮你。点亮三盏后，小栖说「你不是一个人」。', 'open-lonely'],
+    ['一件小事', '进入「一件小事」，从三件事里选一件，再点「做完了」。', '光的周围有一圈慢慢走的时间环；点「做完了」后光亮一下，小栖说「做到了。这就够了」。', 'open-low']
+  ]],
+  ['四、星空、声音和其他', '', [
+    ['做完一件事，多一颗星', '完成任意一个功能（例如「一件小事」点完「做完了」）。', '一颗彩色的星从光里升起；上方提示「这一刻，收进了你的星空」，右下角「星空」旁出现一个小亮点。', 'open-low'],
+    ['情绪星空', '点右下角「星空」，再点几颗星。', '星星按功能分颜色（上方有图例）；刚收进的星有一圈扩散的光；点一颗，下方显示日期、心情和那件事。标「示例」的是预先放好的。', 'open-sky'],
+    ['声音', '第一次点屏幕后，听一听；再点右下角「声音」。', '有一层很轻的环境声，星星亮起时有风铃声，呼吸时有气流声；点「声音」后变成「静音」，再点恢复。iPhone 打开静音开关时可能听不到。', '']
+  ]]
+];
+const items = GROUPS.flatMap(g => g[2]);
+const KEY = 'qideng-check-v17';
+let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(_){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(_){} };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let n = 0;
+document.getElementById('list').innerHTML = GROUPS.map(([title, sub, list]) => `<h2>${title}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}<ol>${list.map(([name, how, see, open]) => { const k = ++n;
+  return `<li class="item" data-k="${k}"><span class="n">${k}</span><div><h3>${esc(name)}</h3><p class="do"><b>怎么做：</b>${esc(how)}</p><p class="see"><b>应该看到：</b>${esc(see)}</p></div>
+    <div class="row"><a href="${P}${open ? '#' + open : ''}" target="_blank" rel="noopener">亲手试</a>
+      <button class="ok" type="button" aria-pressed="false">通过</button><button class="bad" type="button" aria-pressed="false">有问题</button></div>
+    <textarea aria-label="第 ${k} 条的问题备注" placeholder="哪里不对，或者想怎么改？"></textarea></li>`; }).join('')}</ol>`).join('');
+function paint(){
+  let o = 0, x = 0;
+  document.querySelectorAll('.item').forEach(li => { const s = st[li.dataset.k] || {};
+    li.querySelector('.ok').setAttribute('aria-pressed', s.v === 'ok'); li.querySelector('.bad').setAttribute('aria-pressed', s.v === 'bad');
+    li.classList.toggle('bad', s.v === 'bad'); if (s.v === 'ok') o++; if (s.v === 'bad') x++; });
+  document.getElementById('progT').textContent = `已看 ${o + x} / ${items.length}　·　通过 ${o}　·　有问题 ${x}`;
+  document.getElementById('barO').style.width = (o/items.length*100) + '%'; document.getElementById('barX').style.width = (x/items.length*100) + '%';
+}
+document.querySelectorAll('.item').forEach(li => { const k = li.dataset.k, ta = li.querySelector('textarea');
+  ta.value = (st[k] && st[k].note) || '';
+  const set = v => { st[k] = Object.assign(st[k] || {}, {v: st[k] && st[k].v === v ? null : v}); save(); paint(); if (st[k].v === 'bad') ta.focus(); };
+  li.querySelector('.ok').onclick = () => set('ok'); li.querySelector('.bad').onclick = () => set('bad');
+  ta.oninput = () => { st[k] = Object.assign(st[k] || {}, {note: ta.value}); save(); }; });
+paint();
+const toast = t => { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); };
+document.getElementById('copy').onclick = async () => {
+  const lines = ['小栖 v17 验收结果'];
+  items.forEach(([name], i) => { const s = st[i + 1] || {}; lines.push(`${i + 1}. ${name}：${s.v === 'ok' ? '通过' : s.v === 'bad' ? '有问题' + (s.note ? '——' + s.note.trim() : '') : '未看'}`); });
+  const txt = lines.join('\n');
+  try { await navigator.clipboard.writeText(txt); toast('已复制，可以直接粘贴发回'); }
+  catch(_){ const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast('已复制，可以直接粘贴发回'); } catch(e){ toast('复制没成功，请手动截图'); } t.remove(); }
+};
+}
+</script>
+</body>
+</html>
