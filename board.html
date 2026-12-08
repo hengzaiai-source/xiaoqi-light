@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060507">
 <title>小栖 · 效果图</title>
-<meta name="claude:search" content="小栖液态光原型的效果图页：并排几张手机画面定格，展示黑暗里的微弱星光、被光照到时星星亮起并浮出文字，以及对焦、隐形的字、星座三个可选方向。深色背景，每张都能点开亲手试。">
+<meta name="claude:search" content="小栖液态光原型的效果图页：三张手机画面定格，展示放大变暖的光球、被照到时对焦变亮并放大的星星名字，以及位置和文案都会变的隐形的字。深色背景，每张都能点开亲手试。">
 <style>
 /* VOICE   安静、克制，让画面自己说话
    IDEA    暗房里挂着几张刚冲出来的样片，等人挑
@@ -42,29 +42,24 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
 </head>
 <body>
 <div class="wrap">
-  <h1>小栖：光照到的地方，才有东西</h1>
-  <p class="lede">光和拖尾都回到原版，不再改动。这一轮只改黑暗里的星星和文字。下面每张都是定格的效果图，点「亲手试」可以在手机上拖着光玩。</p>
+  <h1>小栖：更大、更暖的一团光</h1>
+  <p class="lede">按客户的意见改了三处，下面三张是定格的效果图。点「亲手试」可以在手机上拖着光玩，对焦和隐形的字都已经合在一起。</p>
 
-  <h2>这次一定会改的</h2>
-  <p class="sub">没照到的地方只有很微弱的星光；光照到时，星星轻轻亮一点，文字像照片显影一样从模糊里浮出来。光离开后，字会慢慢淡回黑暗。文字改用 iPhone 系统字体（苹方）。</p>
-  <div class="grid g2" id="must"></div>
+  <h2>这次改了什么</h2>
+  <p class="sub">光球放大约六成，颜色往烛光的暖金色走，周围多了一圈柔和的暖光。星星去掉了十字形的光芒，被照到时只是变大变亮。文字照到后会从原本大小慢慢放大。</p>
+  <div class="grid g3" id="must"></div>
 
-  <h2>再加一点新鲜感（可选）</h2>
-  <p class="sub">三个方向都建立在上面的改动上，可以选一个，也可以都不要。</p>
-  <div class="grid g3" id="extra"></div>
+  <h2>隐形的字，不再固定</h2>
+  <p class="sub">每次打开，字藏的位置都不一样。文案从一组句子里挑，会跟着时间变：早上、午后、傍晚、深夜各有几句。一句话被光读过之后，等光离开，它会悄悄换到别处、换成另一句。</p>
 
-  <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。星星名称和藏起来的话都是示例文字。</p>
+  <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。星星名称和藏起来的话都是示例文字。效果图里的字取自深夜那一组。</p>
 </div>
 <script>
 {
 const MUST = [
-  ['1', '没照到', '整片黑暗里只有极淡的星光，像远处的星，看不清名字。', 'still-dark', ''],
-  ['2', '照到时', '靠近的星星微微亮起，名字浮出来；边缘那颗还在显影中，字是半模糊的。', 'still-lit', '']
-];
-const EXTRA = [
-  ['A', '对焦', '没照到的星星是失焦的光斑，像相机没对上焦；光一靠近，它就对焦成清楚的一点，字跟着变清楚。', 'still-look-b', 'look-b'],
-  ['B', '隐形的字', '黑暗里写着几句竖排的话，平时完全看不见，只有光扫过时才读得到，像用手电照出隐形墨水。', 'still-look-c', 'look-c'],
-  ['C', '星座', '被照亮过的星星会记住，几颗都照到后，它们之间连起一条细线，拼出一个星座和它的名字。', 'still-look-d', 'look-d']
+  ['1', '没照到', '更大更暖的光停在中间。远处的星星是失焦的光斑，名字还看不清。', 'still-dark', ''],
+  ['2', '照到时', '星星对上焦、变亮，没有十字光芒；名字浮出来，再慢慢放大。', 'still-lit', ''],
+  ['3', '隐形的字', '光扫过的地方，读到一句竖排的话。离开后它会换个地方、换句话。', 'still-ink', '']
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
@@ -75,7 +70,6 @@ const card = ([n, name, desc, still, live]) => `
     <a href="proto.html${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
 document.getElementById('must').innerHTML = MUST.map(card).join('');
-document.getElementById('extra').innerHTML = EXTRA.map(card).join('');
 }
 </script>
 </body>

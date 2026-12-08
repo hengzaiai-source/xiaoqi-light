@@ -21,11 +21,12 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
 #labels span{position:fixed;left:0;top:0;white-space:nowrap;pointer-events:none;opacity:0;
   font:300 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#fff3e4;
-  text-shadow:0 0 12px rgba(255,180,110,.35);will-change:transform,opacity,filter}
+  text-shadow:0 0 12px rgba(255,180,110,.35);will-change:transform,opacity,filter;transform-origin:50% 0}
 #secret{position:fixed;inset:0;pointer-events:none;display:none}
 #secret span{position:absolute;writing-mode:vertical-rl;font:200 19px/1.9 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.42em;
   color:rgba(255,228,196,.8);text-shadow:0 0 18px rgba(255,170,90,.35)}
-.look-c #secret{display:block}
+.ink #secret{display:block}
+#secret span{transform-origin:50% 50%;will-change:transform}
 #lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;display:none}
 .look-d #lines{display:block}
 .say{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12vh);padding:0 28px;text-align:center;
@@ -161,7 +162,7 @@ void main(){
   for(int i=0;i<14;i++){ vec4 d=uDrops[i]; if(d.z<=0.) continue; vec2 dq=p-d.xy; F += d.z*d.z/(dot(dq,dq)+.5); }
   float body = smoothstep(.82,1.3,F);
   float liq = noise(q/uR*1.4+vec2(uT*.31,-uT*.23)); float liq2 = noise(q/uR*2.9-vec2(uT*.2,uT*.27));
-  vec3 amber=vec3(1.,.5,.2), gold=vec3(1.,.72,.4), hot=vec3(1.,.9,.74);
+  vec3 amber=vec3(1.,.47,.17), gold=vec3(1.,.7,.36), hot=vec3(1.,.87,.66);
   vec3 bc = mix(amber,gold,smoothstep(.9,1.5,F));
   bc = mix(bc,hot,smoothstep(1.5,6.,F));
   bc *= .8+.7*liq*liq2;
@@ -172,12 +173,12 @@ void main(){
   float spec = pow(max(dot(reflect(-L,N),vec3(0.,0.,1.)),0.),36.)*step(nn,1.);
   float rim = smoothstep(.85,1.,F)*(1.-smoothstep(1.,1.5,F));
   vec3 irid = .55+.45*cos(6.2831*(th*.159+uT*.04+vec3(0.,.33,.67)));
-  vec3 orbC = bc*2.1 + rim*mix(gold,irid,.35)*.35 + spec*.9;
+  vec3 orbC = bc*2.1 + rim*mix(gold,irid,.08)*.35 + spec*vec3(1.,.93,.82)*.8;
   col = mix(col, orbC*(1.+uHeat*.35), body);
   float dm = length(q);
   float g1 = uR*uR/(dm*dm+uR*uR*.5);
-  float R7 = uR*7.; float g2 = R7*R7/(dm*dm+R7*R7);
-  col += (1.-body)*(vec3(1.,.62,.3)*g1*.7*(1.+uHeat*.6) + vec3(1.,.5,.25)*g2*.075 + gold*clamp(F,0.,1.)*.55);
+  float R7 = uR*7.; float g2 = R7*R7/(dm*dm+R7*R7); float R3 = uR*2.6; float g3 = exp(-dm*dm/(R3*R3*2.));
+  col += (1.-body)*(vec3(1.,.62,.3)*g1*.7*(1.+uHeat*.6) + vec3(1.,.5,.22)*g2*.11 + vec3(1.,.58,.26)*g3*.22 + gold*clamp(F,0.,1.)*.55);
 
   for(int f=0;f<5;f++){ float A=uFilA[f]; if(A<.002) continue;
     float best=1e5; float bs=0.;
@@ -193,9 +194,8 @@ void main(){
   for(int i=0;i<14;i++){ vec4 n=uNodes[i]; if(n.w<.002) continue;
     vec2 d=p-n.xy; float r2=dot(d,d); float s=n.z;
     float core=exp(-r2/(s*s)); float soft=s*s*4./(r2+s*s*4.)*.22;
-    float fl=(exp(-abs(d.x)/(s*.4))*exp(-abs(d.y)/(s*9.))+exp(-abs(d.y)/(s*.4))*exp(-abs(d.x)/(s*9.)))*.5*smoothstep(.25,1.,n.w);
     vec3 sc = mix(vec3(1.,.86,.7), vec3(.82,.86,1.), fract(float(i)*.37));
-    vec3 sharp = sc*n.w*(core+soft+fl);
+    vec3 sharp = sc*n.w*(core+soft*1.15);
     float f = uNodeF[i];
     if(f>.999){ col += sharp; continue; }
     float rr = sqrt(r2), RB = s*(1.+(1.-f)*4.2);
@@ -254,12 +254,13 @@ if (hf && hfl){ const test = makeTarget(4, 4, hf.HALF_FLOAT_OES); if (test) inkT
 /* ---------- world ---------- */
 let W = 0, H = 0, dpr = 1, rs = .8, ink = [];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// looks, chosen by the page address: #look-b (focus), #look-c (hidden ink), #look-d (constellations)
+// default: out-of-light stars are out of focus, and words in invisible ink roam the dark. #plain turns both off; #look-d shows constellations
 // add "demo" to let the light move by itself, or "still" for a frozen effect image (#still-dark, #still-lit, #still-look-b ...)
 const HASH = location.hash;
 const STILL = /still/.test(HASH), DEMO = STILL || /demo/.test(HASH), DARK = /dark/.test(HASH);
-const LOOK = Math.max(0, 'abcd'.indexOf((HASH.match(/look-([a-d])/) || [])[1] || 'a'));
-document.documentElement.classList.add('look-' + 'abcd'[LOOK]);
+const LOOK = /look-d/.test(HASH) ? 3 : 0;
+const FOCUS = !/plain/.test(HASH), INK = !/plain|look-d/.test(HASH) && (!STILL || /ink/.test(HASH));
+document.documentElement.classList.add('look-' + 'abcd'[LOOK]); if (INK) document.documentElement.classList.add('ink');
 if (DEMO){ document.documentElement.classList.add('demo'); rs = .75; }
 function resize(){
   needDraw = true;
@@ -307,23 +308,44 @@ for (let i = 0; i < ND; i++){
     s: k > 1.3 ? 10 + (k-1.3)*42 : .9 + k*1.9});
 }
 
-const R0 = 24;
+const R0 = 38, REACH = 24/38;   // bigger, warmer light; how far it lights things stays close to before
 const U_NODEF = new Float32Array(14).fill(1);
-// look C: words written in invisible ink, only readable inside the light
-const SECRET = ['今天也辛苦了', '慢一点也没关系', '你不是一个人', '我一直在这儿', '先休息一会儿'];
-const secretEl = $('#secret'), secrets = [];
-if (LOOK === 2){
-  const spots = [];
-  for (let gy = .2; gy < .82; gy += .07) for (let gx = .12; gx < .9; gx += .08) spots.push([gx, gy]);
-  spots.sort(() => rand() - .5);
-  for (const txt of SECRET){
-    const ok = spots.find(([x, y]) => Math.hypot(x - .5, (y - .52)*1.9) > .2 &&
-      nodes.every(n => Math.hypot((n.fx - x)*W, (n.fy - y)*H) > 90) && secrets.every(q => Math.hypot((q.fx - x)*W, (q.fy - y)*H) > 120));
-    if (!ok) continue; spots.splice(spots.indexOf(ok), 1);
-    const el = document.createElement('span'); el.textContent = txt; secretEl.appendChild(el);
-    secrets.push({fx: ok[0], fy: ok[1], el});
-  }
+// hidden ink: a few short lines written in the dark, readable only inside the light.
+// Each visit places them somewhere new, words come from a pool that follows the time of day,
+// and a line that has been read slips away to another corner with different words.
+const INK_ANY = ['今天也辛苦了', '慢一点也没关系', '你不是一个人', '我一直在这儿', '先休息一会儿', '不用急着变好',
+  '你已经做得很好了', '有些话可以先不说', '累了就靠一会儿', '被你找到了', '这里只有你和我', '今天的你也算数'];
+const INK_TIME = [[5, 11, ['早安，慢慢醒', '不用一下子开始']], [11, 17, ['记得喝口水', '午后的光很软']],
+  [17, 22, ['回家路上辛苦了', '今天可以放下了']], [22, 29, ['夜深了，我还醒着', '睡不着也没关系', '把今天放在这儿吧']]];
+const HOUR = STILL ? 23 : new Date().getHours();
+const INK_NOW = (INK_TIME.find(([a, b]) => (HOUR >= a && HOUR < b) || (HOUR + 24 >= a && HOUR + 24 < b)) || [0, 0, []])[2];
+const irand = STILL ? rand : Math.random;
+const secretEl = $('#secret'), secrets = [], usedInk = new Set();
+function pickInk(){
+  const fresh = a => a.filter(t => !usedInk.has(t) && !secrets.some(q => q.txt === t));
+  let pool = fresh(INK_NOW);
+  if (!pool.length || irand() < .45) pool = fresh(INK_ANY);
+  if (!pool.length){ usedInk.clear(); pool = fresh(INK_ANY); }
+  const t = pool[Math.floor(irand()*pool.length)]; usedInk.add(t); return t;
 }
+function placeInk(q, avoidOrb){
+  const h = q.txt.length*19*1.42 + 10;
+  for (let k = 0; k < 120; k++){
+    const x = .1 + irand()*.8, y = .14 + irand()*Math.max(.05, .8 - (h + 70)/H - .14);
+    const cx = x*W, cy = y*H + h/2;
+    if (avoidOrb && Math.hypot(cx - orb.x, cy - orb.y) < orb.R*REACH*9) continue;
+    if (Math.hypot(cx - W/2, cy - H*.52) < 90 && !avoidOrb) continue;
+    if (nodes.some(n => Math.abs(n.fx*W - cx) < 72 && Math.abs(n.fy*H + 14 - cy) < h/2 + 30)) continue;
+    if (secrets.some(o => o !== q && Math.abs(o.fx*W - cx) < 110 && Math.abs(o.fy*H + o.h/2 - cy) < (o.h + h)/2 + 24)) continue;
+    q.fx = x; q.fy = y; q.h = h; return true;
+  }
+  return false;
+}
+function newInk(q, avoidOrb){
+  q.txt = pickInk(); q.el.textContent = q.txt; q.read = 0; q.away = 0;
+  if (!placeInk(q, avoidOrb)) { q.fx = -1; }
+}
+
 // look D: three hidden constellations; a line appears once both of its stars have been lit
 const CONST_NAMES = ['归灯座', '小猫座', '长夜座'];
 const groups = [];
@@ -341,6 +363,10 @@ if (LOOK === 3){
 const lines = $('#lines'), lctx = lines.getContext('2d');
 const orb = {x: W/2, y: H*.52, vx:0, vy:0, mass:1, R:R0, heat:0, pop:0, px: W/2, py: H*.52};
 const rest = {x: W/2, y: H*.52};
+if (INK) for (let i = 0; i < 4; i++){
+  const el = document.createElement('span'); secretEl.appendChild(el);
+  const q = {el, txt: '', fx: -1, fy: 0, h: 0, read: 0, away: 0, glow: 0}; secrets.push(q); newInk(q, false);
+}
 const finger = {down:false, x:0, y:0, vx:0, vy:0, lastT:0};
 const tilt = {x:0, y:0}, tiltT = {x:0, y:0}, cam = {x:0, y:0};
 const SA = new Float32Array(5), SAt = new Float32Array(5), SD = new Float32Array(5);
@@ -472,10 +498,10 @@ function makePath(){
   const c = [W/2, H*.52];
   const near = (n, off) => { const dx = c[0] - n.fx*W, dy = c[1] - n.fy*H, d = Math.hypot(dx, dy) || 1; return [n.fx*W + dx/d*off, n.fy*H + dy/d*off]; };
   const target = nodes.slice().sort((a, b) => Math.hypot(a.fx*W - W*.64, a.fy*H - H*.36) - Math.hypot(b.fx*W - W*.64, b.fy*H - H*.36))[0];
-  if (LOOK === 2 && secrets.length){ const q = secrets.slice().sort((a, b) => Math.hypot(a.fx - .6, a.fy - .4) - Math.hypot(b.fx - .6, b.fy - .4))[0];
-    return {pts: [c, [q.fx*W + (q.fx > .5 ? -48 : 66), q.fy*H + 70]], dur: 2.6}; }
+  if (/ink/.test(HASH) && secrets.length){ const q = secrets.filter(q => q.fx >= 0).sort((a, b) => Math.hypot(a.fx - .6, a.fy - .4) - Math.hypot(b.fx - .6, b.fy - .4))[0];
+    return {pts: [c, [q.fx*W + (q.fx > .5 ? -64 : 84), q.fy*H + q.h*.5]], dur: 2.6}; }
   if (LOOK === 3){ const g = groups[0]; return {pts: [c, ...g.ids.map(i => near(nodes[i], 40)), near(nodes[g.ids[0]], 60)], dur: 5.2}; }
-  return {pts: [c, near(target, 64)], dur: 2.4};
+  return {pts: [c, near(target, 96)], dur: 2.4};
 }
 function alongPath(P, u){
   const e = u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2)/2, segs = P.pts.length - 1, f = Math.min(e*segs, segs - 1e-6), k = Math.floor(f), r = f - k;
@@ -521,7 +547,7 @@ function frame(now){
   if (finger.down){ idleT = 0; playT += dt; } else idleT += dt;
   if (state === 'free' && finger.down && !DEMO){
     if (fs > 2300) spawnDrops(t);
-    const close = Math.hypot(finger.x-orb.x, finger.y-orb.y) < 56;
+    const close = Math.hypot(finger.x-orb.x, finger.y-orb.y) < 68;
     if (fs < 45 && close){ holdT += dt; if (holdT > .2){ state = 'hold'; cands = nearestNodes(); } } else holdT = 0;
     if (fs > 25 && fs < 260) slowT += dt; else slowT = Math.max(0, slowT - dt*2);
     if (slowT > 5 && !saidSlow){ say('慢慢画。我在看着。'); saidSlow = true; }
@@ -619,22 +645,22 @@ function frame(now){
     n.att += ((f && f.g >= .98 ? 1 : 0) - n.att)*(1 - Math.exp(-6*dt));
     n.sel += ((sel === i ? 1 : 0) - n.sel)*(1 - Math.exp(-8*dt));
     n.pulse *= Math.exp(-1.6*dt);
-    const dx = n.sx - orb.x, dy = n.sy - orb.y, dz = (n.k - 1)*260, L2 = (R*7)**2;
+    const dx = n.sx - orb.x, dy = n.sy - orb.y, dz = (n.k - 1)*260, L2 = (R*REACH*7.6)**2;
     const light = L2/(dx*dx + dy*dy + dz*dz + L2);
     const tw = .5 + .5*Math.sin(t*(.6 + n.k*.5) + n.ph);
     n.lit += (sstep(.4, .8, light) - n.lit)*(1 - Math.exp(-4*dt));
     if (n.lit > .55) n.seen = 1;
-    n.b = ((.03 + .03*tw)*n.k + n.lit*.45 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
-    n.size = (1.4 + n.k*1.1)*(1 + n.lit*.3 + n.att*.4 + n.vis*.25 + n.pulse*.8);
+    n.b = ((.03 + .03*tw)*n.k + n.lit*.6 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
+    n.size = (1.4 + n.k*1.1)*(1 + n.lit*.75 + n.att*.4 + n.vis*.25 + n.pulse*.8);
     U_NODES.set([n.sx, H - n.sy, n.size, n.b], i*4);
-    U_NODEF[i] = LOOK === 1 ? Math.max(n.lit, n.att, n.vis*.6) : 1;
+    U_NODEF[i] = FOCUS ? Math.max(n.lit, n.att, n.vis*.6) : 1;
     const want = Math.max(n.att*(sel >= 0 ? (sel === i ? 1 : .4) : .9), n.lit, n.pulse);
     n.lab += (want - n.lab)*(1 - Math.exp(-(want > n.lab ? 2.6 : .7)*dt));
     if (n.lab > .002 || n.el.style.opacity !== '0'){
       const L = Math.min(n.lab, 1);
       n.el.style.opacity = L < .002 ? '0' : L.toFixed(3);
       n.el.style.filter = `blur(${((1 - L)*5).toFixed(2)}px)`;
-      n.el.style.transform = `translate(${(n.sx).toFixed(1)}px,${(n.sy + 14 + n.size*1.6 + (1 - L)*5).toFixed(1)}px) translateX(-50%)`;
+      n.el.style.transform = `translate(${(n.sx).toFixed(1)}px,${(n.sy + 14 + n.size*1.6 + (1 - L)*4).toFixed(1)}px) translateX(-50%) scale(${(1 + .34*sstep(.15, 1, n.lab)).toFixed(3)})`;
     }
   });
 
@@ -666,14 +692,26 @@ function frame(now){
     if (d.x < -60) d.x += W + 120; else if (d.x > W + 60) d.x -= W + 120;
     if (d.y < -60) d.y += H + 120; else if (d.y > H + 60) d.y -= H + 120;
     sx = d.x + cam.x*(d.k - 1); sy = d.y + cam.y*(d.k - 1);
-    const dz = (d.k - 1)*240, L2 = (R*6)**2, L = L2/((sx - orb.x)**2 + (sy - orb.y)**2 + dz*dz + L2);
+    const dz = (d.k - 1)*240, L2 = (R*REACH*6.4)**2, L = L2/((sx - orb.x)**2 + (sy - orb.y)**2 + dz*dz + L2);
     const b = (.02 + .9*L)*(d.k > 1.3 ? .3 : 1)*(.65 + .35*Math.sin(t*1.3 + d.ph))*birth;
     dustData[i*4] = sx; dustData[i*4+1] = H - sy; dustData[i*4+2] = d.s; dustData[i*4+3] = b;
   }
 
-  if (LOOK === 2){
-    for (const q of secrets){ q.el.style.left = (q.fx*W + cam.x*-.25) + 'px'; q.el.style.top = (q.fy*H + cam.y*-.25) + 'px'; }
-    const m = `radial-gradient(circle at ${orb.x.toFixed(1)}px ${orb.y.toFixed(1)}px, #000 0px, rgba(0,0,0,.7) ${(R*3.2).toFixed(0)}px, transparent ${(R*6.5).toFixed(0)}px)`;
+  if (INK){
+    const RR = R*REACH;
+    for (const q of secrets){
+      if (q.fx < 0){ if (!frozen && irand() < dt*.3) newInk(q, true); q.el.style.opacity = '0'; continue; }
+      q.el.style.opacity = '';
+      const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25, d = Math.hypot(x - orb.x, y + q.h/2 - orb.y);
+      const lit = 1 - sstep(RR*2.4, RR*6, d);
+      q.glow += (lit - q.glow)*(1 - Math.exp(-(lit > q.glow ? 3 : 1)*dt));
+      if (lit > .6) q.read += dt;
+      q.away = d > RR*9 ? q.away + dt : 0;
+      if (q.read > 1.4 && q.away > 1.2 && !DEMO) newInk(q, true);   // read once: it moves on, with new words
+      q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
+      q.el.style.transform = `scale(${(1 + .2*q.glow).toFixed(3)})`;
+    }
+    const m = `radial-gradient(circle at ${orb.x.toFixed(1)}px ${orb.y.toFixed(1)}px, #000 0px, rgba(0,0,0,.7) ${(RR*3.2).toFixed(0)}px, transparent ${(RR*6.5).toFixed(0)}px)`;
     secretEl.style.webkitMaskImage = m; secretEl.style.maskImage = m;
   }
   if (LOOK === 3){
