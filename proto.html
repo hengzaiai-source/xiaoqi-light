@@ -23,10 +23,17 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
   font:300 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#fff3e4;
   text-shadow:0 0 12px rgba(255,180,110,.35);will-change:transform,opacity,filter;transform-origin:50% 0}
 #secret{position:fixed;inset:0;pointer-events:none;display:none}
-#secret span{position:absolute;writing-mode:vertical-rl;font:200 19px/1.9 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.42em;
-  color:rgba(255,228,196,.8);text-shadow:0 0 18px rgba(255,170,90,.35)}
+#secret div{position:absolute;writing-mode:vertical-rl;font:400 21px/1.9 "Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;letter-spacing:.5em;
+  color:rgba(255,196,128,.82);text-shadow:0 0 1px rgba(255,170,90,.6)}
 .ink #secret{display:block}
-#secret span{transform-origin:50% 50%;will-change:transform}
+#secret div{transform-origin:50% 50%;will-change:transform}
+/* star names: small bright sans under each star. Hidden lines: Songti, vertical, amber ink that writes itself in, stroke by stroke */
+#secret i{font-style:normal;display:inline-block;opacity:0;filter:blur(4px);transform:translateY(-6px);
+  transition:opacity 1.1s ease,filter 1.1s ease,transform 1.1s ease;transition-delay:calc(var(--i)*.16s)}
+#secret div.w i{opacity:1;filter:none;transform:none}
+#secret div::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:14px;background:linear-gradient(rgba(255,190,120,0),rgba(255,190,120,.55));
+  opacity:0;transition:opacity 1.2s ease}
+#secret div.w::before{opacity:1}
 #lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;display:none}
 .look-d #lines{display:block}
 .say{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12vh);padding:0 28px;text-align:center;
@@ -215,7 +222,7 @@ const DUST_VS = `attribute vec4 aPos; uniform vec2 uRes; uniform float uScale; v
 void main(){ gl_Position=vec4(aPos.xy/uRes*2.-1.,0.,1.); gl_PointSize=aPos.z*uScale; vB=aPos.w; vS=aPos.z; }`;
 const DUST_FS = `precision mediump float; varying float vB; varying float vS;
 void main(){ vec2 d=gl_PointCoord-.5; float r=length(d)*2.; if(r>1.) discard;
-  float a = vS>8. ? smoothstep(1.,.8,r)*.55 + smoothstep(1.,.92,r)*smoothstep(.7,.9,r)*.6 : exp(-r*r*4.)*(1.-r);
+  float a = vS>8. ? exp(-r*r*3.)*(1.-r)*.5 : exp(-r*r*4.)*(1.-r);
   gl_FragColor=vec4(vec3(1.,.8,.6)*vB*a,1.); }`;
 
 function shader(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
@@ -259,7 +266,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HASH = location.hash;
 const STILL = /still/.test(HASH), DEMO = STILL || /demo/.test(HASH), DARK = /dark/.test(HASH);
 const LOOK = /look-d/.test(HASH) ? 3 : 0;
-const FOCUS = !/plain/.test(HASH), INK = !/plain|look-d/.test(HASH) && (!STILL || /ink/.test(HASH));
+const FOCUS = /look-b/.test(HASH), INK = !/plain|look-d/.test(HASH) && (!STILL || /ink/.test(HASH));
 document.documentElement.classList.add('look-' + 'abcd'[LOOK]); if (INK) document.documentElement.classList.add('ink');
 if (DEMO){ document.documentElement.classList.add('demo'); rs = .75; }
 function resize(){
@@ -308,7 +315,7 @@ for (let i = 0; i < ND; i++){
     s: k > 1.3 ? 10 + (k-1.3)*42 : .9 + k*1.9});
 }
 
-const R0 = 38, REACH = 24/38;   // bigger, warmer light; how far it lights things stays close to before
+const R0 = 44, REACH = 24/44;   // bigger, warmer light; how far it lights things stays close to before
 const U_NODEF = new Float32Array(14).fill(1);
 // hidden ink: a few short lines written in the dark, readable only inside the light.
 // Each visit places them somewhere new, words come from a pool that follows the time of day,
@@ -329,7 +336,7 @@ function pickInk(){
   const t = pool[Math.floor(irand()*pool.length)]; usedInk.add(t); return t;
 }
 function placeInk(q, avoidOrb){
-  const h = q.txt.length*19*1.42 + 10;
+  const h = q.txt.length*21*1.5 + 10;
   for (let k = 0; k < 120; k++){
     const x = .1 + irand()*.8, y = .14 + irand()*Math.max(.05, .8 - (h + 70)/H - .14);
     const cx = x*W, cy = y*H + h/2;
@@ -342,7 +349,7 @@ function placeInk(q, avoidOrb){
   return false;
 }
 function newInk(q, avoidOrb){
-  q.txt = pickInk(); q.el.textContent = q.txt; q.read = 0; q.away = 0;
+  q.txt = pickInk(); q.el.classList.remove('w'); q.el.innerHTML = [...q.txt].map((c, k) => `<i style="--i:${k}">${c}</i>`).join(''); q.read = 0; q.away = 0;
   if (!placeInk(q, avoidOrb)) { q.fx = -1; }
 }
 
@@ -364,7 +371,7 @@ const lines = $('#lines'), lctx = lines.getContext('2d');
 const orb = {x: W/2, y: H*.52, vx:0, vy:0, mass:1, R:R0, heat:0, pop:0, px: W/2, py: H*.52};
 const rest = {x: W/2, y: H*.52};
 if (INK) for (let i = 0; i < 4; i++){
-  const el = document.createElement('span'); secretEl.appendChild(el);
+  const el = document.createElement('div'); secretEl.appendChild(el);
   const q = {el, txt: '', fx: -1, fy: 0, h: 0, read: 0, away: 0, glow: 0}; secrets.push(q); newInk(q, false);
 }
 const finger = {down:false, x:0, y:0, vx:0, vy:0, lastT:0};
@@ -547,7 +554,7 @@ function frame(now){
   if (finger.down){ idleT = 0; playT += dt; } else idleT += dt;
   if (state === 'free' && finger.down && !DEMO){
     if (fs > 2300) spawnDrops(t);
-    const close = Math.hypot(finger.x-orb.x, finger.y-orb.y) < 68;
+    const close = Math.hypot(finger.x-orb.x, finger.y-orb.y) < 76;
     if (fs < 45 && close){ holdT += dt; if (holdT > .2){ state = 'hold'; cands = nearestNodes(); } } else holdT = 0;
     if (fs > 25 && fs < 260) slowT += dt; else slowT = Math.max(0, slowT - dt*2);
     if (slowT > 5 && !saidSlow){ say('慢慢画。我在看着。'); saidSlow = true; }
@@ -650,16 +657,16 @@ function frame(now){
     const tw = .5 + .5*Math.sin(t*(.6 + n.k*.5) + n.ph);
     n.lit += (sstep(.4, .8, light) - n.lit)*(1 - Math.exp(-4*dt));
     if (n.lit > .55) n.seen = 1;
-    n.b = ((.03 + .03*tw)*n.k + n.lit*.6 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
-    n.size = (1.4 + n.k*1.1)*(1 + n.lit*.75 + n.att*.4 + n.vis*.25 + n.pulse*.8);
+    n.b = ((.012 + .014*tw)*n.k + n.lit*.6 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
+    n.size = (1.1 + n.k*.9)*(1 + n.lit*.9 + n.att*.4 + n.vis*.25 + n.pulse*.8);
     U_NODES.set([n.sx, H - n.sy, n.size, n.b], i*4);
     U_NODEF[i] = FOCUS ? Math.max(n.lit, n.att, n.vis*.6) : 1;
     const want = Math.max(n.att*(sel >= 0 ? (sel === i ? 1 : .4) : .9), n.lit, n.pulse);
-    n.lab += (want - n.lab)*(1 - Math.exp(-(want > n.lab ? 2.6 : .7)*dt));
+    n.lab += (want - n.lab)*(1 - Math.exp(-(want > n.lab ? 2.6 : 1.5)*dt));
     if (n.lab > .002 || n.el.style.opacity !== '0'){
       const L = Math.min(n.lab, 1);
-      n.el.style.opacity = L < .002 ? '0' : L.toFixed(3);
-      n.el.style.filter = `blur(${((1 - L)*5).toFixed(2)}px)`;
+      n.el.style.opacity = L < .02 ? '0' : sstep(.12, 1, L).toFixed(3);
+      n.el.style.filter = `blur(${((1 - L)*3).toFixed(2)}px)`;
       n.el.style.transform = `translate(${(n.sx).toFixed(1)}px,${(n.sy + 14 + n.size*1.6 + (1 - L)*4).toFixed(1)}px) translateX(-50%) scale(${(1 + .34*sstep(.15, 1, n.lab)).toFixed(3)})`;
     }
   });
@@ -693,7 +700,7 @@ function frame(now){
     if (d.y < -60) d.y += H + 120; else if (d.y > H + 60) d.y -= H + 120;
     sx = d.x + cam.x*(d.k - 1); sy = d.y + cam.y*(d.k - 1);
     const dz = (d.k - 1)*240, L2 = (R*REACH*6.4)**2, L = L2/((sx - orb.x)**2 + (sy - orb.y)**2 + dz*dz + L2);
-    const b = (.02 + .9*L)*(d.k > 1.3 ? .3 : 1)*(.65 + .35*Math.sin(t*1.3 + d.ph))*birth;
+    const b = (.02 + .9*L)*(d.k > 1.3 ? .14 : 1)*(.65 + .35*Math.sin(t*1.3 + d.ph))*birth;
     dustData[i*4] = sx; dustData[i*4+1] = H - sy; dustData[i*4+2] = d.s; dustData[i*4+3] = b;
   }
 
@@ -706,10 +713,11 @@ function frame(now){
       const lit = 1 - sstep(RR*2.4, RR*6, d);
       q.glow += (lit - q.glow)*(1 - Math.exp(-(lit > q.glow ? 3 : 1)*dt));
       if (lit > .6) q.read += dt;
+      if (lit > .45 && !q.el.classList.contains('w')) q.el.classList.add('w');   // first time the light finds it, the line writes itself in
       q.away = d > RR*9 ? q.away + dt : 0;
       if (q.read > 1.4 && q.away > 1.2 && !DEMO) newInk(q, true);   // read once: it moves on, with new words
       q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
-      q.el.style.transform = `scale(${(1 + .2*q.glow).toFixed(3)})`;
+      q.el.style.transform = `scale(${(1 + .08*q.glow).toFixed(3)})`;
     }
     const m = `radial-gradient(circle at ${orb.x.toFixed(1)}px ${orb.y.toFixed(1)}px, #000 0px, rgba(0,0,0,.7) ${(RR*3.2).toFixed(0)}px, transparent ${(RR*6.5).toFixed(0)}px)`;
     secretEl.style.webkitMaskImage = m; secretEl.style.maskImage = m;
