@@ -27,20 +27,18 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
   color:#ffd29a;text-shadow:0 0 10px rgba(255,150,60,.55),0 0 2px rgba(255,200,140,.5);transform-origin:50% 50%;will-change:transform}
 .ink #secret{display:block}
 /* Two kinds of words. Star names: small, white, horizontal, under a star.
-   Xiaoqi's hidden lines: vertical, gold, written in light one character at a time,
+   Xiaoqi's hidden lines: vertical, gold, gathered out of drifting gold sand one character at a time,
    hung from a hairline and signed with a small 栖 seal, like a note tucked into the dark. */
 #secret i{font-style:normal;display:inline-block;opacity:0}
-#secret div.w i{animation:inkIn 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.18s)}
-@keyframes inkIn{0%{opacity:0;filter:blur(7px);transform:scale(1.45);text-shadow:0 0 24px rgba(255,190,110,1)}
-  45%{opacity:1;filter:blur(0);text-shadow:0 0 18px rgba(255,200,130,.95),0 0 4px #fff3dc}
-  100%{opacity:1;filter:blur(0);transform:none}}
+#sand{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.ink #sand{display:block}
 #secret div::before{content:"";position:absolute;left:50%;top:-34px;width:1px;height:26px;
   background:linear-gradient(rgba(255,190,120,0),rgba(255,200,140,.7));opacity:0;transform:scaleY(0);transform-origin:50% 0;transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
 #secret div.w::before{opacity:1;transform:none}
 #secret div::after{content:"栖";display:inline-block;writing-mode:horizontal-tb;width:18px;height:18px;line-height:17px;margin-top:6px;
   font-size:11px;font-weight:400;letter-spacing:0;text-align:center;color:#ffd29a;text-shadow:none;
-  border:1px solid rgba(255,200,130,.65);border-radius:4px;opacity:0;transition:opacity 1.2s ease;transition-delay:calc(var(--n)*.18s + .5s)}
-#secret div.w::after{opacity:.8}
+  border:1px solid rgba(255,200,130,.65);border-radius:4px;opacity:0;transition:opacity .6s ease}
+#secret div.done::after{opacity:.8;transition:opacity 1.2s ease}
 #lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;display:none}
 .look-d #lines{display:block}
 .say{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12vh);padding:0 28px;text-align:center;
@@ -75,6 +73,7 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
 <canvas id="gl" aria-label="一团会跟着手指走的光，名叫小栖"></canvas>
 <div id="secret" aria-hidden="true"></div>
 <canvas id="lines" aria-hidden="true"></canvas>
+<canvas id="sand" aria-hidden="true"></canvas>
 <div id="labels" aria-hidden="true"></div>
 <div class="say" id="say" role="status" aria-live="polite"></div>
 <div class="hint" id="hint" aria-live="polite"></div>
@@ -273,7 +272,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HASH = location.hash;
 const STILL = /still/.test(HASH), DEMO = STILL || /demo/.test(HASH), DARK = /dark/.test(HASH);
 const LOOK = /look-d/.test(HASH) ? 3 : 0;
-const FOCUS = /look-b/.test(HASH), INK = !/plain|look-d/.test(HASH) && (!STILL || /ink/.test(HASH));
+const FOCUS = /look-b/.test(HASH), INK = !/plain|look-d/.test(HASH) && (!STILL || /ink|sand/.test(HASH)), INKSTILL = STILL && INK;
 document.documentElement.classList.add('look-' + 'abcd'[LOOK]); if (INK) document.documentElement.classList.add('ink');
 if (DEMO){ document.documentElement.classList.add('demo'); rs = .75; }
 function resize(){
@@ -344,19 +343,73 @@ function pickInk(){
 }
 function placeInk(q, avoidOrb){
   const h = q.txt.length*22*1.55 + 30;
-  for (let k = 0; k < 120; k++){
-    const x = .1 + irand()*.8, y = .14 + irand()*Math.max(.05, .8 - (h + 70)/H - .14);
+  for (let k = 0; k < 240; k++){
+    const loose = k >= 80, looser = k >= 160;   // narrow screens: ask for less room each round
+    const x = .1 + irand()*.8, y = .12 + irand()*Math.max(.05, .82 - (h + 60)/H - .12);
     const cx = x*W, cy = y*H + h/2;
-    if (avoidOrb && Math.hypot(cx - orb.x, cy - orb.y) < orb.R*REACH*9) continue;
-    if (Math.hypot(cx - W/2, cy - H*.52) < 90 && !avoidOrb) continue;
-    if (nodes.some(n => Math.abs(n.fx*W - cx) < 72 && Math.abs(n.fy*H + 14 - cy) < h/2 + 30)) continue;
-    if (secrets.some(o => o !== q && Math.abs(o.fx*W - cx) < 130 && Math.abs(o.fy*H + o.h/2 - cy) < (o.h + h)/2 + 24)) continue;
+    if (avoidOrb && Math.hypot(cx - orb.x, cy - orb.y) < orb.R*REACH*(looser ? 6 : 9)) continue;
+    if (!avoidOrb && !looser && Math.hypot(cx - W/2, cy - H*.52) < Math.min(W*.42, 170)*(loose ? .7 : 1)) continue;   // not right beside the light at first: they are to be found
+    if (nodes.some(n => Math.abs(n.fx*W - cx) < (looser ? 30 : loose ? 48 : 72) && Math.abs(n.fy*H + 14 - cy) < h/2 + (looser ? 10 : 30))) continue;
+    if (secrets.some(o => o !== q && o.fx >= 0 && Math.abs(o.fx*W - cx) < (looser ? 60 : loose ? 90 : 130) && Math.abs(o.fy*H + o.h/2 - cy) < (o.h + h)/2 + 24)) continue;
     q.fx = x; q.fy = y; q.h = h; return true;
   }
   return false;
 }
+// gold sand: each character of a hidden line is sampled into points; grains fly in and settle onto the strokes,
+// then the real character takes over under them. When the light has gone, the line crumbles back into falling sand.
+const SYSF = '-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+const sandCv = $('#sand'), sctx = sandCv.getContext('2d'), grains = [];
+const GRAIN = (() => { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+  const r = g.createRadialGradient(8, 8, 0, 8, 8, 8); r.addColorStop(0, 'rgba(255,244,214,1)'); r.addColorStop(.28, 'rgba(255,206,134,.8)'); r.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 16, 16); return c; })();
+const glyphs = new Map();
+function glyphPts(ch){
+  if (glyphs.has(ch)) return glyphs.get(ch);
+  const S = 3, c = document.createElement('canvas'); c.width = c.height = 32*S; const g = c.getContext('2d');
+  g.scale(S, S); g.font = `300 22px ${SYSF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(ch, 16, 16);
+  const d = g.getImageData(0, 0, c.width, c.height).data, pts = [];
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y*c.width + x)*4 + 3] > 110) pts.push([x/S - 16, y/S - 16]);
+  glyphs.set(ch, pts); return pts;
+}
+const CH_STEP = .16, CH_IN = .95;   // seconds between characters; flight time of a character's sand
+function inkChars(q){ return [...q.el.querySelectorAll('i')]; }
+function formInk(q, ox, oy){
+  q.st = 'form'; q.tt = 0; q.dark = 0; q.el.style.opacity = '1'; q.el.classList.add('w');
+  const er = q.el.getBoundingClientRect(), chars = inkChars(q), ch = [...q.txt];
+  q.cc = chars.map(i => { const r = i.getBoundingClientRect(); return [r.left + r.width/2 - er.left, r.top + 11 - er.top]; });
+  chars.forEach(i => { i.style.opacity = '0'; i.style.filter = ''; });
+  const relOx = orb.x - ox, relOy = orb.y - oy;
+  q.cc.forEach(([cx, cy], k) => {
+    const pts = glyphPts(ch[k]), n = Math.min(pts.length, 52);
+    for (let j = 0; j < n; j++){
+      const p = pts[Math.floor(irand()*pts.length)], tx = cx + p[0], ty = cy + p[1];
+      const a = irand()*6.283, r = 50 + irand()*120;
+      let sx = tx + Math.cos(a)*r, sy = ty + Math.sin(a)*r*.8 + 24;
+      const f = irand()*.35; sx += (relOx - sx)*f; sy += (relOy - sy)*f;   // some of the sand drifts out of the light itself
+      const bend = (irand() - .5)*120;
+      grains.push({q, m: 0, tx, ty, sx, sy, kx: (sx + tx)/2 - (ty - sy)*bend/400, ky: (sy + ty)/2 + (tx - sx)*bend/400,
+        t0: k*CH_STEP + irand()*.28, dur: CH_IN*(.75 + irand()*.5), s: .6 + irand()*.9, b: .5 + irand()*.5, ph: irand()*6.28});
+    }
+  });
+}
+function scatterInk(q){
+  for (let i = grains.length - 1; i >= 0; i--){ const g = grains[i]; if (g.q !== q || g.m !== 0) continue;   // sand still in flight just keeps falling
+    const u = (q.tt - g.t0)/g.dur; if (u < 0 || u > 1.6){ grains.splice(i, 1); continue; }
+    const e = 1 - Math.pow(1 - Math.min(u, 1), 3), v = 1 - e;
+    Object.assign(g, {m: 1, x: v*v*g.sx + 2*v*e*g.kx + e*e*g.tx, y: v*v*g.sy + 2*v*e*g.ky + e*e*g.ty, vx: (irand() - .5)*20, vy: -4, t0: 0, dur: .9 + irand()*.8}); }
+  q.st = 'scatter'; q.tt = 0; q.el.classList.remove('w', 'done');
+  const ch = [...q.txt];
+  (q.cc || []).forEach(([cx, cy], k) => {
+    const pts = glyphPts(ch[k]), n = Math.min(pts.length, 38);
+    for (let j = 0; j < n; j++){
+      const p = pts[Math.floor(irand()*pts.length)];
+      grains.push({q, m: 1, x: cx + p[0], y: cy + p[1], vx: (irand() - .5)*26, vy: -4 - irand()*16,
+        t0: k*.06 + irand()*.3, dur: 1.4 + irand()*1.2, s: .6 + irand()*.8, b: .55 + irand()*.45, ph: irand()*6.28});
+    }
+  });
+}
 function newInk(q, avoidOrb){
-  q.txt = pickInk(); q.el.classList.remove('w'); q.el.style.setProperty('--n', q.txt.length); q.el.innerHTML = [...q.txt].map((c, k) => `<i style="--i:${k}">${c}</i>`).join(''); q.read = 0; q.away = 0;
+  q.txt = pickInk(); q.st = 'hidden'; q.tt = 0; q.dark = 0; q.el.style.opacity = '0'; q.el.classList.remove('w', 'done'); q.el.style.setProperty('--n', q.txt.length); q.el.innerHTML = [...q.txt].map((c, k) => `<i style="--i:${k}">${c}</i>`).join(''); q.read = 0; q.away = 0;
   if (!placeInk(q, avoidOrb)) { q.fx = -1; }
 }
 
@@ -490,6 +543,11 @@ function startFils(){
   try { navigator.vibrate && navigator.vibrate(8); } catch(_){}
 }
 function retractAll(){ fils.forEach(f => f.dying = true); sel = -1; }
+function arrive(n){
+  flash = {x: n.sx, y: n.sy, a: 1}; n.vis = 1; n.pulse = 1; orb.pop = 1;
+  retractAll(); state = 'free'; hint(n.msg, 3800);
+  try { navigator.vibrate && navigator.vibrate([10, 40, 14]); } catch(_){}
+}
 function enter(f){
   state = 'enter'; fils.forEach(o => { if (o !== f) o.dying = true; });
   const n = nodes[f.node];
@@ -506,13 +564,13 @@ function curve(sx, sy, ex, ey, bend, ph, t){
 const U_DROPS = new Float32Array(56), U_FIL = new Float32Array(80), U_FILA = new Float32Array(5), U_FILP = new Float32Array(5), U_NODES = new Float32Array(56);
 
 /* ---------- frame ---------- */
-var needDraw = true;
+var needDraw = true, inkFreeze = false;
 let T = 0, last = performance.now(), frames = 0, slowFrames = 0, demoPath = null, frozen = false;
 function makePath(){
   const c = [W/2, H*.52];
   const near = (n, off) => { const dx = c[0] - n.fx*W, dy = c[1] - n.fy*H, d = Math.hypot(dx, dy) || 1; return [n.fx*W + dx/d*off, n.fy*H + dy/d*off]; };
   const target = nodes.slice().sort((a, b) => Math.hypot(a.fx*W - W*.64, a.fy*H - H*.36) - Math.hypot(b.fx*W - W*.64, b.fy*H - H*.36))[0];
-  if (/ink/.test(HASH) && secrets.length){ const q = secrets.filter(q => q.fx >= 0).sort((a, b) => Math.hypot(a.fx - .6, a.fy - .4) - Math.hypot(b.fx - .6, b.fy - .4))[0];
+  if (INKSTILL && secrets.some(q => q.fx >= 0)){ const q = secrets.filter(q => q.fx >= 0).sort((a, b) => Math.hypot(a.fx - .6, a.fy - .4) - Math.hypot(b.fx - .6, b.fy - .4))[0];
     return {pts: [c, [q.fx*W + (q.fx > .5 ? -70 : 92), q.fy*H + q.h*.5]], dur: 2.6}; }
   if (LOOK === 3){ const g = groups[0]; return {pts: [c, ...g.ids.map(i => near(nodes[i], 40)), near(nodes[g.ids[0]], 60)], dur: 5.2}; }
   return {pts: [c, near(target, 96)], dur: 2.4};
@@ -524,7 +582,7 @@ function alongPath(P, u){
 function frame(now){
   requestAnimationFrame(frame);
   const wasFrozen = frozen;
-  frozen = STILL && T > (demoPath ? demoPath.dur + 2.6 : 4);   // effect image: time stops; redraw only after a resize
+  frozen = STILL && (INKSTILL ? (inkFreeze || T > 14) : T > (demoPath ? demoPath.dur + 2.6 : 4));   // effect image: time stops; redraw only after a resize
   if (frozen && wasFrozen && !needDraw) return;
   needDraw = false;
   const dt = frozen ? 0 : Math.min((now - last)/1000, 1/30); last = now; T += dt;
@@ -572,13 +630,14 @@ function frame(now){
     else if (holdT > .65){ rest.x = orb.x; rest.y = orb.y; startFils(); }
   }
   if (state === 'fil' && finger.down){
-    const vx = finger.x - orb.x, vy = finger.y - orb.y, vl = Math.hypot(vx, vy);
+    // directions are read from where the threads were spun, so the light can travel while the finger chooses
+    const vx = finger.x - rest.x, vy = finger.y - rest.y, vl = Math.hypot(vx, vy);
     let best = -1, bc = .82;
     if (vl > 26) for (const f of fils){ if (f.dying) continue; const n = nodes[f.node];
-      const nx = n.sx - orb.x, ny = n.sy - orb.y, c = (vx*nx + vy*ny)/(vl*Math.hypot(nx, ny) + 1e-3);
+      const nx = n.sx - rest.x, ny = n.sy - rest.y, c = (vx*nx + vy*ny)/(vl*Math.hypot(nx, ny) + 1e-3);
       if (c > bc){ bc = c; best = f.node; } }
     sel = best;
-    if (sel >= 0){ const n = nodes[sel]; if (Math.hypot(finger.x-n.sx, finger.y-n.sy) < 40) enter(fils.find(f => f.node === sel && !f.dying)); }
+    if (sel >= 0){ const n = nodes[sel]; if (Math.hypot(orb.x - n.sx, orb.y - n.sy) < Math.max(28, R*.9)) arrive(n); }
     else if (vl > 110){ retractAll(); state = 'free'; holdT = 0; }
   }
   if (!finger.down && !saidHold && !foundHold && playT > 10){ say('试试按住我，别动。', 4600); saidHold = true; }
@@ -587,6 +646,7 @@ function frame(now){
 
   // orb motion
   orb.px = orb.x; orb.py = orb.y;
+  if (state === 'enter' && finger.down){ ent.f.dying = true; retractAll(); state = 'free'; ent = null; }   // a new touch takes the light back at once
   if (state === 'enter'){
     ent.s = Math.min(ent.s + dt/.75, 1);
     const e = ent.s < .5 ? 2*ent.s*ent.s : 1 - Math.pow(-2*ent.s + 2, 2)/2;
@@ -595,14 +655,19 @@ function frame(now){
     orb.vx = (x - orb.x)/Math.max(dt, .001); orb.vy = (y - orb.y)/Math.max(dt, .001); orb.x = x; orb.y = y;
     ent.f.A = 1 - e*.8;
     if (ent.s >= 1){
-      const n = ent.n; flash = {x: n.sx, y: n.sy, a: 1}; n.vis = 1; n.pulse = 1; orb.pop = 1;
       orb.vx *= .15; orb.vy *= .15; rest.x = orb.x; rest.y = orb.y;
-      retractAll(); state = 'free'; hint(n.msg, 3800); ent = null;
-      try { navigator.vibrate && navigator.vibrate([10, 40, 14]); } catch(_){}
+      arrive(ent.n); ent = null;
     }
   } else {
     let tx, ty;
-    if (state === 'fil' || state === 'hold'){ tx = rest.x; ty = rest.y; if (state === 'hold'){ tx = finger.x; ty = finger.y; } }
+    if (state === 'hold'){ tx = finger.x; ty = finger.y; }
+    else if (state === 'fil'){
+      // the light slides along the chosen thread under the finger; with no thread chosen it leans toward the finger
+      if (sel >= 0){ const n = nodes[sel], ax = n.sx - rest.x, ay = n.sy - rest.y, L2 = ax*ax + ay*ay + 1e-3;
+        const u = clamp(((finger.x - rest.x)*ax + (finger.y - rest.y)*ay)/L2, 0, 1.05), px = rest.x + ax*u, py = rest.y + ay*u;
+        tx = px + (finger.x - px)*.35; ty = py + (finger.y - py)*.35; }
+      else { tx = rest.x + (finger.x - rest.x)*.4; ty = rest.y + (finger.y - rest.y)*.4; }
+    }
     else if (finger.down){ tx = finger.x + finger.vx*.045; ty = finger.y + finger.vy*.045; }
     else {
       if (idleT > 2.5){ const k = 1 - Math.exp(-.18*dt); rest.x += (W/2 - rest.x)*k; rest.y += (H*.52 - rest.y)*k; }
@@ -714,20 +779,62 @@ function frame(now){
   if (INK){
     const RR = R*REACH;
     for (const q of secrets){
-      if (q.fx < 0){ if (!frozen && irand() < dt*.3) newInk(q, true); q.el.style.opacity = '0'; continue; }
-      // the whole note shows once the light finds it, then lingers and fades slowly after the light has gone
+      if (q.fx < 0){ if (!frozen && irand() < dt*.3) newInk(q, true); continue; }
       const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25;
+      q.ox = x; q.oy = y;
+      q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
       const cy = clamp(orb.y, y, y + q.h), d = Math.hypot(x + 11 - orb.x, cy - orb.y);
       const lit = 1 - sstep(RR*3.4, RR*5.6, d);
-      q.glow += (lit - q.glow)*(1 - Math.exp(-(lit > q.glow ? 4 : .55)*dt));
+      q.tt += dt;
       if (lit > .6) q.read += dt;
-      const on = q.el.classList.contains('w');
-      if (lit > .55 && !on) q.el.classList.add('w');   // found: it writes itself in, one character at a time
-      else if (on && q.glow < .03 && lit < .1) q.el.classList.remove('w');   // gone dark again: next time it writes itself anew
+      if ((q.st === 'hidden' || q.st === 'scatter') && lit > .55) formInk(q, x, y);       // found: the sand gathers into words
+      if (q.st === 'form' || q.st === 'shown'){
+        q.dark = lit < .15 ? q.dark + dt : 0;
+        if (q.dark > 1.1) scatterInk(q);                                                   // the light has left: it falls away as sand
+      }
+      const chars = inkChars(q), n = chars.length;
+      if (q.st === 'form'){
+        chars.forEach((i, k) => { const a = sstep(k*CH_STEP + CH_IN*.7, k*CH_STEP + CH_IN*1.25, q.tt);
+          i.style.opacity = a.toFixed(3); i.style.filter = a < 1 ? `blur(${((1 - a)*2.5).toFixed(2)}px)` : ''; });
+        if (q.tt > (n - 1)*CH_STEP + CH_IN*1.6){ q.st = 'shown'; q.tt = 0; q.el.classList.add('done'); }   // signed once it is whole
+      } else if (q.st === 'scatter'){
+        chars.forEach((i, k) => { const a = 1 - sstep(k*.06, k*.06 + .45, q.tt); i.style.opacity = a.toFixed(3); });
+        if (q.tt > 3){ q.st = 'hidden'; q.el.style.opacity = '0'; }
+      }
       q.away = d > RR*9 ? q.away + dt : 0;
-      if (q.read > 1.4 && q.away > 1.2 && !DEMO) newInk(q, true);   // read once: it moves on, with new words
-      q.el.style.opacity = sstep(0, .6, q.glow).toFixed(3);
-      q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
+      if (q.st === 'hidden' && q.read > 1.4 && q.away > 1.2 && !DEMO) newInk(q, true);   // read once: it moves on, with new words
+      if (INKSTILL && !inkFreeze && ((/sand/.test(HASH) && q.st === 'form' && q.tt > 1.15) || (q.st === 'shown' && q.tt > .4))) inkFreeze = true;
+    }
+    // draw the sand
+    const dp = Math.min(devicePixelRatio || 1, 2);
+    if (sandCv.width !== Math.round(W*dp)){ sandCv.width = Math.round(W*dp); sandCv.height = Math.round(H*dp); }
+    if (grains.length || sandCv.dataset.dirty){
+      sctx.setTransform(dp, 0, 0, dp, 0, 0); sctx.clearRect(0, 0, W, H); sctx.globalCompositeOperation = 'lighter';
+      sandCv.dataset.dirty = grains.length ? 1 : '';
+      for (let i = grains.length - 1; i >= 0; i--){
+        const g = grains[i], q = g.q, ox = q.ox || 0, oy = q.oy || 0;
+        let gx, gy, al, sz;
+        if (g.m === 0){
+          if (q.st !== 'form' && q.st !== 'shown'){ grains.splice(i, 1); continue; }
+          const u = (q.tt + (q.st === 'shown' ? 99 : 0) - g.t0)/g.dur;
+          if (u < 0){ continue; }
+          const e = 1 - Math.pow(1 - Math.min(u, 1), 3), v = 1 - e;
+          gx = v*v*g.sx + 2*v*e*g.kx + e*e*g.tx; gy = v*v*g.sy + 2*v*e*g.ky + e*e*g.ty;
+          if (u >= 1){ gx += Math.sin(T*9 + g.ph)*.25; gy += Math.cos(T*8 + g.ph)*.25; }
+          al = sstep(0, .15, u)*(1 - sstep(1.05, 1.6, u));
+          if (al <= 0 && u > 1.6){ grains.splice(i, 1); continue; }
+          sz = (3.2 + 2.6*(1 - e))*g.s;
+        } else {
+          const u = (q.tt - g.t0)/g.dur;
+          if (u > 1){ grains.splice(i, 1); continue; }
+          if (u > 0){ g.vy += 26*dt; g.vx += Math.sin(T*1.7 + g.ph + g.y*.03)*14*dt; g.x += g.vx*dt; g.y += g.vy*dt; }
+          gx = g.x; gy = g.y; al = u < 0 ? 0 : Math.pow(1 - u, 1.4)*sstep(0, .08, u); sz = 3.4*g.s*(1 - u*.4);
+        }
+        const tw = .75 + .25*Math.sin(T*11 + g.ph*3);
+        sctx.globalAlpha = Math.min(1, al*g.b*tw);
+        sctx.drawImage(GRAIN, ox + gx - sz/2, oy + gy - sz/2, sz, sz);
+      }
+      sctx.globalAlpha = 1;
     }
   }
   if (LOOK === 3){

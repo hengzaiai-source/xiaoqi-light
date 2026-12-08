@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060507">
 <title>小栖 · 效果图</title>
-<meta name="claude:search" content="小栖液态光原型的效果图页：三张手机画面定格，展示更大更暖的光球、干净的黑暗里被照到才变亮并放大的星星名字，以及金色竖排、逐字写出、带「栖」字印、位置和文案都会变的藏起来的话。深色背景，每张都能点开亲手试。">
+<meta name="claude:search" content="小栖液态光原型的效果图页：四张手机画面定格：干净的黑暗、被照到才亮起的星星名字，以及藏起来的话从金沙里一个字一个字聚成、带「栖」字印的过程。深色背景，每张都能点开亲手试。">
 <style>
 /* VOICE   安静、克制，让画面自己说话
    IDEA    暗房里挂着几张刚冲出来的样片，等人挑
@@ -26,9 +26,10 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
 .grid{display:grid;gap:18px}
 .g2{grid-template-columns:repeat(2,minmax(0,280px))}
 .g3{grid-template-columns:repeat(3,minmax(0,280px))}
+.g4{grid-template-columns:repeat(4,minmax(0,250px))}
 .card{display:flex;flex-direction:column;gap:8px}
 .screen{position:relative;aspect-ratio:390/844;border-radius:28px;overflow:hidden;background:#040305;border:1px solid var(--line)}
-.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.screen iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;pointer-events:none;transform-origin:0 0;transform:scale(var(--k,.7))}
 .tag{position:absolute;left:14px;top:12px;font-weight:300;font-size:20px;color:var(--gold);text-shadow:0 1px 8px #000}
 .card h3{margin:6px 0 0;font-weight:500;font-size:17px}
 .card p{margin:0;color:var(--dim);font-size:15px}
@@ -37,39 +38,44 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
 .card a:hover{border-color:rgba(255,201,138,.45)}
 .card a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .foot{margin-top:36px;color:rgba(243,233,222,.42);font-size:14px}
-@media(max-width:720px){.g2,.g3{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.screen{border-radius:20px}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,280px))}}
+@media(max-width:720px){.g2,.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.screen{border-radius:20px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>小栖：干净的黑暗，和一团更大的光</h1>
-  <p class="lede">按客户的意见改了三处，下面三张是定格的效果图。点「亲手试」可以在手机上拖着光玩。</p>
+  <h1>小栖：从金沙里聚出来的话</h1>
+  <p class="lede">按客户的意见改了两处，下面四张是定格的效果图。点「亲手试」可以在手机上拖着光玩。</p>
 
-  <h2>这次改了什么</h2>
-  <p class="sub">光球再放大一些。黑暗里不再有任何光圈：没照到的星星只是几乎看不见的小光点，远处的大颗浮尘也去掉了。光照过去，星星才轻轻亮起，名字浮出来再慢慢放大。</p>
-  <div class="grid g3" id="must"></div>
+  <h2>藏起来的话：金沙聚成字，再散成沙</h2>
+  <p class="sub">光找到它时，周围飘起细细的金沙，有一些是从光里流出来的，顺着弧线飞过去，落在笔画上，一个字一个字聚成形，沙子再慢慢隐进字里，整句完成后才盖上「栖」字印。光走开一会儿，字从上到下碎成金沙，轻轻飘落、熄灭。整个过程沙和字是同一处、同一种金色，不会有一下子出现或消失的割裂感。</p>
+  <div class="grid g4" id="must"></div>
 
-  <h2>两种字，一眼分得开</h2>
-  <p class="sub">星星的名字：白色、横排、小字，贴在星星下面。小栖藏起来的话：金色、竖排、更大的细字，被光找到时一个字一个字亮起来写出，上面垂着一根细线，末尾盖一枚小小的「栖」字印，像夹在黑暗里的一张字条。光走后它会慢慢暗下去。两种都是 iPhone 系统字体。位置每次打开都不一样，文案跟着时间变，读过之后会换到别处、换成另一句。</p>
+  <h2>连上标签后，拖着走不再断</h2>
+  <p class="sub">之前按住伸出光丝后，光会停在原地，等手指快到星星时再自己飞过去，中间不听手指，所以像断了一下。现在光一直跟着手指：沿着选中的那根光丝滑过去，到了星星就亮一下、浮出那句话，手指继续拖，光继续跟，全程不会停顿。松手时如果已经走了一段，光会自己补完剩下的路；这时再碰屏幕，光立刻回到手指下。</p>
 
-  <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。星星名称和藏起来的话都是示例文字。效果图里的字取自深夜那一组。</p>
+  <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。星星名称和藏起来的话都是示例文字。效果图里的字取自深夜那一组。两种字都是 iPhone 系统字体，每次打开位置不同，文案跟着时间变。</p>
 </div>
 <script>
 {
 const MUST = [
-  ['1', '没照到', '光停在中间，四周是干净的黑暗，没有光圈，星星只剩几乎看不见的小光点。', 'still-dark', ''],
-  ['2', '照到时', '光靠近，星星才轻轻亮起；名字浮出来，再慢慢放大。', 'still-lit', ''],
-  ['3', '藏起来的话', '金色竖排的字条，一个字一个字亮起来写出，末尾一枚「栖」字印。', 'still-ink', '']
+  ['1', '没照到', '干净的黑暗，星星只剩几乎看不见的小光点。', 'still-dark', ''],
+  ['2', '照到时', '光靠近，星星轻轻亮起，名字浮出来再放大。', 'still-lit', ''],
+  ['3', '金沙聚拢中', '金沙沿着弧线飞向笔画，前面的字已经聚成，后面的还在路上。', 'still-sand', ''],
+  ['4', '聚成之后', '金色竖排的一句话，末尾一枚「栖」字印。', 'still-ink', '']
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
   <div class="card">
-    <div class="screen"><iframe src="proto.html?v=7#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <div class="screen"><iframe src="proto.html?v=8#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
     <h3>${esc(name)}</h3>
     <p>${esc(desc)}</p>
-    <a href="proto.html?v=7${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+    <a href="proto.html?v=8${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
 document.getElementById('must').innerHTML = MUST.map(card).join('');
+// each still is rendered at a real iPhone size (390 × 844) and scaled to fit its card
+const fit = () => document.querySelectorAll('.screen').forEach(el => el.style.setProperty('--k', (el.clientWidth/390).toFixed(4)));
+fit(); addEventListener('resize', fit);
 }
 </script>
 </body>
