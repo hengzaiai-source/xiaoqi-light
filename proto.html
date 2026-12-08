@@ -208,7 +208,8 @@ void main(){
     vec2 d=p-n.xy; float r2=dot(d,d); float s=n.z;
     float core=exp(-r2/(s*s)); float soft=s*s*4./(r2+s*s*4.)*.22;
     vec3 sc = mix(vec3(1.,.86,.7), vec3(.82,.86,1.), fract(float(i)*.37));
-    vec3 sharp = sc*n.w*(core+soft*1.15);
+    float halo=exp(-sqrt(r2)/(s*3.4))*.5;
+    vec3 sharp = sc*n.w*(core+soft*1.15) + vec3(1.,.74,.45)*n.w*n.w*halo;
     float f = uNodeF[i];
     if(f>.999){ col += sharp; continue; }
     float rr = sqrt(r2), RB = s*(1.+(1.-f)*4.2);
@@ -375,7 +376,7 @@ function glyphPts(ch){
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y*c.width + x)*4 + 3] > 110) pts.push([x/S - 16, y/S - 16]);
   glyphs.set(ch, pts); return pts;
 }
-const CH_STEP = .16, CH_IN = .95;   // seconds between characters; flight time of a character's sand
+const CH_STEP = .12, CH_IN = .85;   // seconds between characters; flight time of a character's sand
 function inkChars(q){ return [...q.el.querySelectorAll('i')]; }
 function formInk(q, ox, oy){
   q.st = 'form'; q.tt = 0; q.el.style.opacity = '1'; q.el.classList.add('w');
@@ -437,7 +438,8 @@ const rest = {x: W/2, y: H*.52};
 // one hidden line at a time. It answers from the dark: when the light has rested for a while,
 // it gathers out of gold sand in a dark spot far from the light. If the light comes near, it scatters;
 // after that, a quiet pause before the next line.
-let inkCool = INKSTILL ? 0 : 4, stillT = 0;
+let inkCool = INKSTILL ? 0 : 2, stillT = 0;
+const INK_REST = 1.2, INK_STAY = 4.5, INK_GAP = 3;   // light resting before an answer; how long a line stays; pause before the next
 if (INK){ const el = document.createElement('div'); secretEl.appendChild(el); const q = {el, txt: '', fx: -1, fy: 0, h: 0, tt: 0}; secrets.push(q); newInk(q); }
 const finger = {down:false, x:0, y:0, vx:0, vy:0, lastT:0};
 const tilt = {x:0, y:0}, tiltT = {x:0, y:0}, cam = {x:0, y:0};
@@ -733,8 +735,9 @@ function frame(now){
     const tw = .5 + .5*Math.sin(t*(.6 + n.k*.5) + n.ph);
     n.lit += (sstep(.52, .86, light) - n.lit)*(1 - Math.exp(-4*dt));   // only stars close to the light wake up
     if (n.lit > .55) n.seen = 1;
-    n.b = ((.006 + .008*tw)*n.k + n.lit*.6 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
-    n.size = (1.1 + n.k*.9)*(1 + n.lit*.9 + n.att*.4 + n.vis*.25 + n.pulse*.8);
+    if (n.lit > .5 && !n.on){ n.on = 1; n.pulse = Math.max(n.pulse, .55); } else if (n.lit < .2) n.on = 0;   // a small spark as the light reaches it
+    n.b = ((.006 + .008*tw)*n.k + n.lit*(2.1 + .4*tw) + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
+    n.size = (1.1 + n.k*.9)*(1 + n.lit*1.6 + n.att*.4 + n.vis*.25 + n.pulse*.8);
     U_NODES.set([n.sx, H - n.sy, n.size, n.b], i*4);
     U_NODEF[i] = FOCUS ? Math.max(n.lit, n.att, n.vis*.6) : 1;
     const want = Math.max(n.att*(sel >= 0 ? (sel === i ? 1 : .4) : .9), n.lit, n.pulse);
@@ -783,9 +786,9 @@ function frame(now){
   if (INK){
     const RR = R*REACH;
     const q = secrets[0];
-    stillT = state === 'free' && Math.hypot(orb.vx, orb.vy) < 30 ? stillT + dt : 0;
+    stillT = state === 'free' && Math.hypot(orb.vx, orb.vy) < 45 ? stillT + dt : 0;
     inkCool -= dt; q.tt += dt;
-    if (q.st === 'hidden' && inkCool <= 0 && stillT > 2){
+    if (q.st === 'hidden' && inkCool <= 0 && stillT > INK_REST){
       if (placeInk(q)) formInk(q, q.fx*W + cam.x*-.25, q.fy*H + cam.y*-.25);   // the light is resting: an answer gathers in the dark
       else inkCool = 1;
     }
@@ -793,7 +796,7 @@ function frame(now){
       const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25;
       q.ox = x; q.oy = y; q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
       const d = Math.hypot(x + 11 - orb.x, clamp(orb.y, y, y + q.h) - orb.y);
-      if ((q.st === 'form' || q.st === 'shown') && !INKSTILL && (d < RR*4.6 || (q.st === 'shown' && q.tt > 14))) scatterInk(q);   // shy of the light; or simply time to go
+      if ((q.st === 'form' || q.st === 'shown') && !INKSTILL && (d < RR*4.6 || (q.st === 'shown' && q.tt > INK_STAY))) scatterInk(q);   // shy of the light; or simply time to go
       const chars = inkChars(q), n = chars.length;
       if (q.st === 'form'){
         chars.forEach((i, k) => { const a = sstep(k*CH_STEP + CH_IN*.7, k*CH_STEP + CH_IN*1.25, q.tt);
@@ -801,7 +804,7 @@ function frame(now){
         if (q.tt > (n - 1)*CH_STEP + CH_IN*1.6){ q.st = 'shown'; q.tt = 0; q.el.classList.add('done'); }   // signed once it is whole
       } else if (q.st === 'scatter'){
         chars.forEach((i, k) => { const a = 1 - sstep(k*.06, k*.06 + .45, q.tt); i.style.opacity = a.toFixed(3); });
-        if (q.tt > 3){ newInk(q); inkCool = 10; }   // gone: new words wait, and the next answer comes after a quiet pause
+        if (q.tt > 2.2){ newInk(q); inkCool = INK_GAP; }   // gone: new words wait, and the next answer comes after a quiet pause
       }
     }
     if (INKSTILL && !inkFreeze && ((/sand/.test(HASH) && q.st === 'form' && q.tt > 1.15) || (q.st === 'shown' && q.tt > .4))) inkFreeze = true;

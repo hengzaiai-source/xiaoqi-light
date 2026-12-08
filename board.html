@@ -44,11 +44,14 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
 </head>
 <body>
 <div class="wrap">
-  <h1>小栖：在黑暗另一头回应你</h1>
-  <p class="lede">按客户的选择改了藏起来的话，下面四张是定格的效果图。点「亲手试」可以在手机上拖着光玩。</p>
+  <h1>小栖：星星亮起来，暗处有回应</h1>
+  <p class="lede">按客户的意见改了两处，下面四张是定格的效果图。点「亲手试」可以在手机上拖着光玩。</p>
 
-  <h2>光停下，暗处回应</h2>
-  <p class="sub">拖着光走的时候，藏起来的话不会出现，不会再随手一动就触发。让光停下来约两秒，在离光最远、没被照亮的一片黑暗里，金沙会聚成一句话，像小栖在黑暗另一头回应你。它只出现在暗处，所以和星星的名字（只在光里才看得见）完全分开，也会避开星星和名字的位置。同一时间只有一句。光一靠近，它就碎成金沙落下；大约十秒后，再让光停一会儿，下一句会在另一片暗处、换成另一句话出现。</p>
+  <h2>星星被照亮时，明显亮起来</h2>
+  <p class="sub">没照到时，星星仍是几乎看不见的小光点；光一靠近，它会闪一下，然后变成一颗带暖色光晕的亮星，名字浮出来再放大。亮度比上一版高了两倍多，一眼就看得出变化。</p>
+
+  <h2>藏起来的话：节奏更轻快</h2>
+  <p class="sub">拖着光走的时候不会出现。光停下约一秒，离光最远的一片黑暗里，金沙聚成一句话（约两秒聚成），停留约四秒，然后自己碎成金沙落下；光靠近它也会马上散开。散去三秒后，只要光停着，下一句就会在另一片暗处、换成另一句话出现。光一直停着，大约每十秒有一句，读得完，也不会等太久。同一时间只有一句，只在暗处出现，避开星星和名字。</p>
   <div class="grid g4" id="must"></div>
 
   <h2>连上标签后，拖着走不再断</h2>
@@ -60,17 +63,17 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
 {
 const MUST = [
   ['1', '没照到', '干净的黑暗，星星只剩几乎看不见的小光点。', 'still-dark', ''],
-  ['2', '照到时', '光靠近，星星轻轻亮起，名字浮出来再放大。', 'still-lit', ''],
+  ['2', '照到时', '光靠近，星星变成带光晕的亮星，名字浮出来再放大。', 'still-lit', ''],
   ['3', '光停下后', '远处的黑暗里，金沙沿着弧线飞向笔画，前面的字已经聚成，后面的还在路上。', 'still-sand', ''],
   ['4', '聚成之后', '暗处的一句金色竖排的话，末尾一枚「栖」字印；光靠近它就散成金沙。', 'still-ink', '']
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
   <div class="card">
-    <div class="screen"><iframe src="proto.html?v=12#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <div class="screen"><iframe src="proto.html?v=13#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
     <h3>${esc(name)}</h3>
     <p>${esc(desc)}</p>
-    <a href="proto.html?v=12${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+    <a href="proto.html?v=13${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
 document.getElementById('must').innerHTML = MUST.map(card).join('');
 // each still is rendered at a real iPhone size (390 × 844) and scaled to fit its card
