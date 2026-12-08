@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#060507">
 <title>小栖 · 效果图</title>
-<meta name="claude:search" content="小栖液态光原型的效果图页：三张手机画面定格，展示更大更暖的光球、干净的黑暗里被照到才变亮并放大的星星名字，以及用宋体竖排、逐字写出、位置和文案都会变的隐形的字。深色背景，每张都能点开亲手试。">
+<meta name="claude:search" content="小栖液态光原型的效果图页：三张手机画面定格，展示更大更暖的光球、干净的黑暗里被照到才变亮并放大的星星名字，以及金色竖排、逐字写出、带「栖」字印、位置和文案都会变的藏起来的话。深色背景，每张都能点开亲手试。">
 <style>
 /* VOICE   安静、克制，让画面自己说话
    IDEA    暗房里挂着几张刚冲出来的样片，等人挑
@@ -46,28 +46,28 @@ h2{margin:44px 0 6px;font-weight:400;font-size:21px;letter-spacing:.04em}
   <p class="lede">按客户的意见改了三处，下面三张是定格的效果图。点「亲手试」可以在手机上拖着光玩。</p>
 
   <h2>这次改了什么</h2>
-  <p class="sub">光球再放大一些，比上一版大约一成半。去掉了失焦光圈：没照到的星星只是几乎看不见的小光点，被照到时只是变亮一点，名字浮出来再慢慢放大，光离开后很快淡回黑暗。远处的大颗浮尘也调成了很淡的柔光，不再是一个个圆圈。</p>
+  <p class="sub">光球再放大一些。黑暗里不再有任何光圈：没照到的星星只是几乎看不见的小光点，远处的大颗浮尘也去掉了。光照过去，星星才轻轻亮起，名字浮出来再慢慢放大。</p>
   <div class="grid g3" id="must"></div>
 
   <h2>两种字，一眼分得开</h2>
-  <p class="sub">星星的名字：苹方，横排，小而亮，贴在星星下面，跟着光出现和消失。小栖藏起来的话：宋体（iPhone 自带），竖排，琥珀色，字更大。第一次被光找到时，它会一个字一个字写出来，头上还有一道细细的引线，像一张夹在黑暗里的字条。位置每次打开都不一样，文案跟着时间变，读过之后会换到别处、换成另一句。</p>
+  <p class="sub">星星的名字：白色、横排、小字，贴在星星下面。小栖藏起来的话：金色、竖排、更大的细字，被光找到时一个字一个字亮起来写出，上面垂着一根细线，末尾盖一枚小小的「栖」字印，像夹在黑暗里的一张字条。光走后它会慢慢暗下去。两种都是 iPhone 系统字体。位置每次打开都不一样，文案跟着时间变，读过之后会换到别处、换成另一句。</p>
 
   <p class="foot">效果图在电脑上生成，手机上的实际亮度会更通透一些。星星名称和藏起来的话都是示例文字。效果图里的字取自深夜那一组。</p>
 </div>
 <script>
 {
 const MUST = [
-  ['1', '没照到', '更大更暖的光停在中间，四周是干净的黑暗，星星只剩几乎看不见的小光点。', 'still-dark', ''],
-  ['2', '照到时', '星星只是轻轻变亮，没有光圈的变化，也没有十字光芒；名字浮出来，再慢慢放大。', 'still-lit', ''],
-  ['3', '隐形的字', '宋体竖排的琥珀色字条，被光找到时一个字一个字写出来，和星星的名字完全是两种样子。', 'still-ink', '']
+  ['1', '没照到', '光停在中间，四周是干净的黑暗，没有光圈，星星只剩几乎看不见的小光点。', 'still-dark', ''],
+  ['2', '照到时', '光靠近，星星才轻轻亮起；名字浮出来，再慢慢放大。', 'still-lit', ''],
+  ['3', '藏起来的话', '金色竖排的字条，一个字一个字亮起来写出，末尾一枚「栖」字印。', 'still-ink', '']
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const card = ([n, name, desc, still, live]) => `
   <div class="card">
-    <div class="screen"><iframe src="proto.html#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
+    <div class="screen"><iframe src="proto.html?v=7#${still}" title="效果图 ${esc(n)}：${esc(name)}" loading="lazy"></iframe><span class="tag">${esc(n)}</span></div>
     <h3>${esc(name)}</h3>
     <p>${esc(desc)}</p>
-    <a href="proto.html${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
+    <a href="proto.html?v=7${live ? '#' + live : ''}" target="_blank" rel="noopener">亲手试</a>
   </div>`;
 document.getElementById('must').innerHTML = MUST.map(card).join('');
 }

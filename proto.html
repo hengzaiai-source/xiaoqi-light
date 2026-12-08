@@ -23,17 +23,24 @@ body{font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Ne
   font:300 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.14em;color:#fff3e4;
   text-shadow:0 0 12px rgba(255,180,110,.35);will-change:transform,opacity,filter;transform-origin:50% 0}
 #secret{position:fixed;inset:0;pointer-events:none;display:none}
-#secret div{position:absolute;writing-mode:vertical-rl;font:400 21px/1.9 "Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;letter-spacing:.5em;
-  color:rgba(255,196,128,.82);text-shadow:0 0 1px rgba(255,170,90,.6)}
+#secret div{position:absolute;opacity:0;writing-mode:vertical-rl;font:200 22px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Hiragino Sans GB","Microsoft YaHei",sans-serif;letter-spacing:.55em;
+  color:#ffd29a;text-shadow:0 0 10px rgba(255,150,60,.55),0 0 2px rgba(255,200,140,.5);transform-origin:50% 50%;will-change:transform}
 .ink #secret{display:block}
-#secret div{transform-origin:50% 50%;will-change:transform}
-/* star names: small bright sans under each star. Hidden lines: Songti, vertical, amber ink that writes itself in, stroke by stroke */
-#secret i{font-style:normal;display:inline-block;opacity:0;filter:blur(4px);transform:translateY(-6px);
-  transition:opacity 1.1s ease,filter 1.1s ease,transform 1.1s ease;transition-delay:calc(var(--i)*.16s)}
-#secret div.w i{opacity:1;filter:none;transform:none}
-#secret div::before{content:"";position:absolute;left:50%;top:-22px;width:1px;height:14px;background:linear-gradient(rgba(255,190,120,0),rgba(255,190,120,.55));
-  opacity:0;transition:opacity 1.2s ease}
-#secret div.w::before{opacity:1}
+/* Two kinds of words. Star names: small, white, horizontal, under a star.
+   Xiaoqi's hidden lines: vertical, gold, written in light one character at a time,
+   hung from a hairline and signed with a small 栖 seal, like a note tucked into the dark. */
+#secret i{font-style:normal;display:inline-block;opacity:0}
+#secret div.w i{animation:inkIn 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.18s)}
+@keyframes inkIn{0%{opacity:0;filter:blur(7px);transform:scale(1.45);text-shadow:0 0 24px rgba(255,190,110,1)}
+  45%{opacity:1;filter:blur(0);text-shadow:0 0 18px rgba(255,200,130,.95),0 0 4px #fff3dc}
+  100%{opacity:1;filter:blur(0);transform:none}}
+#secret div::before{content:"";position:absolute;left:50%;top:-34px;width:1px;height:26px;
+  background:linear-gradient(rgba(255,190,120,0),rgba(255,200,140,.7));opacity:0;transform:scaleY(0);transform-origin:50% 0;transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#secret div.w::before{opacity:1;transform:none}
+#secret div::after{content:"栖";display:inline-block;writing-mode:horizontal-tb;width:18px;height:18px;line-height:17px;margin-top:6px;
+  font-size:11px;font-weight:400;letter-spacing:0;text-align:center;color:#ffd29a;text-shadow:none;
+  border:1px solid rgba(255,200,130,.65);border-radius:4px;opacity:0;transition:opacity 1.2s ease;transition-delay:calc(var(--n)*.18s + .5s)}
+#secret div.w::after{opacity:.8}
 #lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;display:none}
 .look-d #lines{display:block}
 .say{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12vh);padding:0 28px;text-align:center;
@@ -309,7 +316,7 @@ for (const [name, kind, msg] of NODE_DEF){
 }
 const dust = [];
 for (let i = 0; i < ND; i++){
-  const near = rand() < .1;
+  const near = false;   // no large foreground motes: the dark stays clean
   const k = near ? 1.35 + rand()*.6 : .22 + rand()*.95;
   dust.push({x: rand()*(W+120)-60, y: rand()*(H+120)-60, k, vx:0, vy:0, ph: rand()*6.28,
     s: k > 1.3 ? 10 + (k-1.3)*42 : .9 + k*1.9});
@@ -336,20 +343,20 @@ function pickInk(){
   const t = pool[Math.floor(irand()*pool.length)]; usedInk.add(t); return t;
 }
 function placeInk(q, avoidOrb){
-  const h = q.txt.length*21*1.5 + 10;
+  const h = q.txt.length*22*1.55 + 30;
   for (let k = 0; k < 120; k++){
     const x = .1 + irand()*.8, y = .14 + irand()*Math.max(.05, .8 - (h + 70)/H - .14);
     const cx = x*W, cy = y*H + h/2;
     if (avoidOrb && Math.hypot(cx - orb.x, cy - orb.y) < orb.R*REACH*9) continue;
     if (Math.hypot(cx - W/2, cy - H*.52) < 90 && !avoidOrb) continue;
     if (nodes.some(n => Math.abs(n.fx*W - cx) < 72 && Math.abs(n.fy*H + 14 - cy) < h/2 + 30)) continue;
-    if (secrets.some(o => o !== q && Math.abs(o.fx*W - cx) < 110 && Math.abs(o.fy*H + o.h/2 - cy) < (o.h + h)/2 + 24)) continue;
+    if (secrets.some(o => o !== q && Math.abs(o.fx*W - cx) < 130 && Math.abs(o.fy*H + o.h/2 - cy) < (o.h + h)/2 + 24)) continue;
     q.fx = x; q.fy = y; q.h = h; return true;
   }
   return false;
 }
 function newInk(q, avoidOrb){
-  q.txt = pickInk(); q.el.classList.remove('w'); q.el.innerHTML = [...q.txt].map((c, k) => `<i style="--i:${k}">${c}</i>`).join(''); q.read = 0; q.away = 0;
+  q.txt = pickInk(); q.el.classList.remove('w'); q.el.style.setProperty('--n', q.txt.length); q.el.innerHTML = [...q.txt].map((c, k) => `<i style="--i:${k}">${c}</i>`).join(''); q.read = 0; q.away = 0;
   if (!placeInk(q, avoidOrb)) { q.fx = -1; }
 }
 
@@ -370,7 +377,7 @@ if (LOOK === 3){
 const lines = $('#lines'), lctx = lines.getContext('2d');
 const orb = {x: W/2, y: H*.52, vx:0, vy:0, mass:1, R:R0, heat:0, pop:0, px: W/2, py: H*.52};
 const rest = {x: W/2, y: H*.52};
-if (INK) for (let i = 0; i < 4; i++){
+if (INK) for (let i = 0; i < 3; i++){
   const el = document.createElement('div'); secretEl.appendChild(el);
   const q = {el, txt: '', fx: -1, fy: 0, h: 0, read: 0, away: 0, glow: 0}; secrets.push(q); newInk(q, false);
 }
@@ -506,7 +513,7 @@ function makePath(){
   const near = (n, off) => { const dx = c[0] - n.fx*W, dy = c[1] - n.fy*H, d = Math.hypot(dx, dy) || 1; return [n.fx*W + dx/d*off, n.fy*H + dy/d*off]; };
   const target = nodes.slice().sort((a, b) => Math.hypot(a.fx*W - W*.64, a.fy*H - H*.36) - Math.hypot(b.fx*W - W*.64, b.fy*H - H*.36))[0];
   if (/ink/.test(HASH) && secrets.length){ const q = secrets.filter(q => q.fx >= 0).sort((a, b) => Math.hypot(a.fx - .6, a.fy - .4) - Math.hypot(b.fx - .6, b.fy - .4))[0];
-    return {pts: [c, [q.fx*W + (q.fx > .5 ? -64 : 84), q.fy*H + q.h*.5]], dur: 2.6}; }
+    return {pts: [c, [q.fx*W + (q.fx > .5 ? -70 : 92), q.fy*H + q.h*.5]], dur: 2.6}; }
   if (LOOK === 3){ const g = groups[0]; return {pts: [c, ...g.ids.map(i => near(nodes[i], 40)), near(nodes[g.ids[0]], 60)], dur: 5.2}; }
   return {pts: [c, near(target, 96)], dur: 2.4};
 }
@@ -657,7 +664,7 @@ function frame(now){
     const tw = .5 + .5*Math.sin(t*(.6 + n.k*.5) + n.ph);
     n.lit += (sstep(.4, .8, light) - n.lit)*(1 - Math.exp(-4*dt));
     if (n.lit > .55) n.seen = 1;
-    n.b = ((.012 + .014*tw)*n.k + n.lit*.6 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
+    n.b = ((.006 + .008*tw)*n.k + n.lit*.6 + n.att*.5 + n.vis*.25 + n.sel*.5 + n.pulse*1.1)*birth;
     n.size = (1.1 + n.k*.9)*(1 + n.lit*.9 + n.att*.4 + n.vis*.25 + n.pulse*.8);
     U_NODES.set([n.sx, H - n.sy, n.size, n.b], i*4);
     U_NODEF[i] = FOCUS ? Math.max(n.lit, n.att, n.vis*.6) : 1;
@@ -700,7 +707,7 @@ function frame(now){
     if (d.y < -60) d.y += H + 120; else if (d.y > H + 60) d.y -= H + 120;
     sx = d.x + cam.x*(d.k - 1); sy = d.y + cam.y*(d.k - 1);
     const dz = (d.k - 1)*240, L2 = (R*REACH*6.4)**2, L = L2/((sx - orb.x)**2 + (sy - orb.y)**2 + dz*dz + L2);
-    const b = (.02 + .9*L)*(d.k > 1.3 ? .14 : 1)*(.65 + .35*Math.sin(t*1.3 + d.ph))*birth;
+    const b = (.008 + .9*L)*(d.k > 1.3 ? .14 : 1)*(.65 + .35*Math.sin(t*1.3 + d.ph))*birth;
     dustData[i*4] = sx; dustData[i*4+1] = H - sy; dustData[i*4+2] = d.s; dustData[i*4+3] = b;
   }
 
@@ -708,19 +715,20 @@ function frame(now){
     const RR = R*REACH;
     for (const q of secrets){
       if (q.fx < 0){ if (!frozen && irand() < dt*.3) newInk(q, true); q.el.style.opacity = '0'; continue; }
-      q.el.style.opacity = '';
-      const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25, d = Math.hypot(x - orb.x, y + q.h/2 - orb.y);
-      const lit = 1 - sstep(RR*2.4, RR*6, d);
-      q.glow += (lit - q.glow)*(1 - Math.exp(-(lit > q.glow ? 3 : 1)*dt));
+      // the whole note shows once the light finds it, then lingers and fades slowly after the light has gone
+      const x = q.fx*W + cam.x*-.25, y = q.fy*H + cam.y*-.25;
+      const cy = clamp(orb.y, y, y + q.h), d = Math.hypot(x + 11 - orb.x, cy - orb.y);
+      const lit = 1 - sstep(RR*3.4, RR*5.6, d);
+      q.glow += (lit - q.glow)*(1 - Math.exp(-(lit > q.glow ? 4 : .55)*dt));
       if (lit > .6) q.read += dt;
-      if (lit > .45 && !q.el.classList.contains('w')) q.el.classList.add('w');   // first time the light finds it, the line writes itself in
+      const on = q.el.classList.contains('w');
+      if (lit > .55 && !on) q.el.classList.add('w');   // found: it writes itself in, one character at a time
+      else if (on && q.glow < .03 && lit < .1) q.el.classList.remove('w');   // gone dark again: next time it writes itself anew
       q.away = d > RR*9 ? q.away + dt : 0;
       if (q.read > 1.4 && q.away > 1.2 && !DEMO) newInk(q, true);   // read once: it moves on, with new words
+      q.el.style.opacity = sstep(0, .6, q.glow).toFixed(3);
       q.el.style.left = x.toFixed(1) + 'px'; q.el.style.top = y.toFixed(1) + 'px';
-      q.el.style.transform = `scale(${(1 + .08*q.glow).toFixed(3)})`;
     }
-    const m = `radial-gradient(circle at ${orb.x.toFixed(1)}px ${orb.y.toFixed(1)}px, #000 0px, rgba(0,0,0,.7) ${(RR*3.2).toFixed(0)}px, transparent ${(RR*6.5).toFixed(0)}px)`;
-    secretEl.style.webkitMaskImage = m; secretEl.style.maskImage = m;
   }
   if (LOOK === 3){
     const dp = Math.min(devicePixelRatio || 1, 2);
